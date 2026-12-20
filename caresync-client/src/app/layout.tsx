@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Open_Sans } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/common/Navbar";
+import Footer from "@/components/common/Footer";
 
 const openSans = Open_Sans({
     subsets: ["latin"],
@@ -49,6 +50,7 @@ export default function RootLayout({
                 <main className="mx-auto w-full max-w-7xl flex-1 px-4 md:px-6">
                     {children}
                 </main>
+                <Footer/>
             </body>
         </html>
     );
