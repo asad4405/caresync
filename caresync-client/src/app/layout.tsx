@@ -5,53 +5,54 @@ import Navbar from "@/components/common/Navbar";
 import Footer from "@/components/common/Footer";
 
 const openSans = Open_Sans({
-    subsets: ["latin"],
-    variable: "--font-open-sans",
-    display: "swap",
+  subsets: ["latin"],
+  variable: "--font-open-sans",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-    title: "CareSync — Next-Gen Telehealth & Specialist Care Booking",
-    description:
-        "Connect with verified medical specialists, get AI-guided health triage, and book in-person or online consultations with instant Stripe payment verification.",
+  title: "CareSync — Next-Gen Telehealth & Specialist Care Booking",
+  description:
+    "Connect with verified medical specialists, get AI-guided health triage, and book in-person or online consultations with instant Stripe payment verification.",
 };
 
 const themeInitScript = `
   (function() {
     try {
       var saved = localStorage.getItem("caresync-theme");
-      if (saved === "dark") {
-        document.documentElement.classList.add("dark");
-      } else {
-        document.documentElement.classList.remove("dark");
-      }
+      var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      var isDark = saved === "dark" || (saved === null && prefersDark);
+      var root = document.documentElement;
+      root.classList.toggle("dark", isDark);
+      root.setAttribute("data-theme", isDark ? "dark" : "light");
+      root.style.colorScheme = isDark ? "dark" : "light";
     } catch (e) {}
   })();
 `;
 
 export default function RootLayout({
-    children,
+  children,
 }: Readonly<{
-    children: React.ReactNode;
+  children: React.ReactNode;
 }>) {
-    return (
-        <html
-            lang="en"
-            suppressHydrationWarning
-            className={`${openSans.variable} h-full antialiased`}
-        >
-            <head>
-                <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-            </head>
-            <body
-                className={`${openSans.className} flex min-h-full flex-col bg-background text-foreground`}
-            >
-                <Navbar />
-                <main className="mx-auto w-full max-w-7xl flex-1 px-4 md:px-6">
-                    {children}
-                </main>
-                <Footer/>
-            </body>
-        </html>
-    );
+  return (
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${openSans.variable} h-full antialiased`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body
+        className={`${openSans.className} flex min-h-full flex-col bg-background text-foreground`}
+      >
+        <Navbar />
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 md:px-6">
+          {children}
+        </main>
+        <Footer />
+      </body>
+    </html>
+  );
 }

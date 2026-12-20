@@ -9,7 +9,6 @@ import {
     Sparkles,
 } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -90,10 +89,11 @@ export default function Navbar({ user = null }: NavbarProps) {
                         <Link
                             key={link.href}
                             href={link.href}
-                            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-muted hover:text-foreground ${link.highlight
+                            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-muted hover:text-foreground ${
+                                link.highlight
                                     ? "text-teal-700 dark:text-teal-400"
                                     : "text-muted-foreground"
-                                }`}
+                            }`}
                         >
                             {link.highlight && <Sparkles className="h-3.5 w-3.5" />}
                             {link.label}
@@ -107,30 +107,28 @@ export default function Navbar({ user = null }: NavbarProps) {
 
                     {user ? (
                         <DropdownMenu>
-                            <DropdownMenuTrigger>
-                                <div className="flex cursor-pointer items-center gap-2.5 rounded-full border border-border/70 bg-card py-1 pl-1 pr-3 text-left transition hover:bg-muted/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
-                                    <Avatar className="h-8 w-8">
-                                        <AvatarImage src={user.image} alt={user.name} />
-                                        <AvatarFallback className="bg-teal-100 text-xs font-semibold text-teal-700">
-                                            {user.name
-                                                .split(" ")
-                                                .map((n) => n[0])
-                                                .join("")
-                                                .slice(0, 2)
-                                                .toUpperCase()}
-                                        </AvatarFallback>
-                                    </Avatar>
-                                    <div className="flex flex-col">
-                                        <span className="max-w-30 truncate text-xs font-semibold leading-tight text-foreground">
-                                            {user.name}
-                                        </span>
-                                        <Badge
-                                            variant="outline"
-                                            className={`mt-0.5 h-4 w-fit px-1.5 text-[10px] font-medium ${roleBadgeStyles[user.role]}`}
-                                        >
-                                            {user.role}
-                                        </Badge>
-                                    </div>
+                            <DropdownMenuTrigger className="flex cursor-pointer items-center gap-2.5 rounded-full border border-border/70 bg-card py-1 pl-1 pr-3 text-left transition hover:bg-muted/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
+                                <Avatar className="h-8 w-8">
+                                    <AvatarImage src={user.image} alt={user.name} />
+                                    <AvatarFallback className="bg-teal-100 text-xs font-semibold text-teal-700">
+                                        {user.name
+                                            .split(" ")
+                                            .map((n) => n[0])
+                                            .join("")
+                                            .slice(0, 2)
+                                            .toUpperCase()}
+                                    </AvatarFallback>
+                                </Avatar>
+                                <div className="flex flex-col">
+                                    <span className="max-w-30 truncate text-xs font-semibold leading-tight text-foreground">
+                                        {user.name}
+                                    </span>
+                                    <Badge
+                                        variant="outline"
+                                        className={`mt-0.5 h-4 w-fit px-1.5 text-[10px] font-medium ${roleBadgeStyles[user.role]}`}
+                                    >
+                                        {user.role}
+                                    </Badge>
                                 </div>
                             </DropdownMenuTrigger>
 
@@ -144,23 +142,23 @@ export default function Navbar({ user = null }: NavbarProps) {
                                     </div>
                                 </DropdownMenuLabel>
                                 <DropdownMenuSeparator />
-                                <DropdownMenuItem>
+                                <DropdownMenuItem className="p-0">
                                     <Link
                                         href={dashboardRouteByRole[user.role]}
-                                        className="flex w-full cursor-pointer items-center gap-2"
+                                        className="flex w-full cursor-pointer items-center gap-2 px-2 py-1.5"
                                     >
                                         <LayoutDashboard className="h-4 w-4" />
                                         Dashboard ({user.role})
                                     </Link>
                                 </DropdownMenuItem>
-                                <DropdownMenuItem>
+                                <DropdownMenuItem className="p-0">
                                     <Link
                                         href={
                                             user.role === "Operator"
                                                 ? "/dashboard/operator"
                                                 : "/dashboard/patient"
                                         }
-                                        className="flex w-full cursor-pointer items-center gap-2"
+                                        className="flex w-full cursor-pointer items-center gap-2 px-2 py-1.5"
                                     >
                                         <CalendarClock className="h-4 w-4" />
                                         {user.role === "Operator"
@@ -168,10 +166,10 @@ export default function Navbar({ user = null }: NavbarProps) {
                                             : "My Appointments"}
                                     </Link>
                                 </DropdownMenuItem>
-                                <DropdownMenuItem>
+                                <DropdownMenuItem className="p-0">
                                     <Link
                                         href="/profile"
-                                        className="flex w-full cursor-pointer items-center gap-2"
+                                        className="flex w-full cursor-pointer items-center gap-2 px-2 py-1.5"
                                     >
                                         <Settings className="h-4 w-4" />
                                         Profile Settings
@@ -186,12 +184,18 @@ export default function Navbar({ user = null }: NavbarProps) {
                         </DropdownMenu>
                     ) : (
                         <>
-                            <Button variant="ghost">
-                                <Link href="/login">Login</Link>
-                            </Button>
-                            <Button className="bg-teal-600 text-white hover:bg-teal-700">
-                                <Link href="/register">Register</Link>
-                            </Button>
+                            <Link
+                                href="/login"
+                                className="inline-flex h-9 cursor-pointer items-center justify-center rounded-md px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+                            >
+                                Login
+                            </Link>
+                            <Link
+                                href="/register"
+                                className="inline-flex h-9 cursor-pointer items-center justify-center rounded-md bg-teal-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-700"
+                            >
+                                Register
+                            </Link>
                         </>
                     )}
                 </div>
@@ -201,10 +205,11 @@ export default function Navbar({ user = null }: NavbarProps) {
                     <ThemeToggle />
 
                     <Sheet>
-                        <SheetTrigger>
-                            <Button variant="outline" size="icon" aria-label="Open menu">
-                                <Menu className="h-5 w-5" />
-                            </Button>
+                        <SheetTrigger
+                            aria-label="Open menu"
+                            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md border border-input bg-background text-foreground shadow-xs transition-colors hover:bg-accent hover:text-accent-foreground"
+                        >
+                            <Menu className="h-5 w-5" />
                         </SheetTrigger>
                         <SheetContent side="right" className="flex w-72 flex-col">
                             <SheetHeader className="text-left">
@@ -221,10 +226,11 @@ export default function Navbar({ user = null }: NavbarProps) {
                                     <Link
                                         key={link.href}
                                         href={link.href}
-                                        className={`flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors hover:bg-muted ${link.highlight
+                                        className={`flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors hover:bg-muted ${
+                                            link.highlight
                                                 ? "text-teal-700 dark:text-teal-400"
                                                 : "text-foreground"
-                                            }`}
+                                        }`}
                                     >
                                         {link.highlight && <Sparkles className="h-4 w-4" />}
                                         {link.label}
@@ -252,44 +258,42 @@ export default function Navbar({ user = null }: NavbarProps) {
                                                 </Badge>
                                             </div>
                                         </div>
-                                        <Button variant="outline" className="justify-start">
-                                            <Link
-                                                href={dashboardRouteByRole[user.role]}
-                                                className="flex w-full items-center"
-                                            >
-                                                <LayoutDashboard className="mr-2 h-4 w-4" />
-                                                Dashboard
-                                            </Link>
-                                        </Button>
-                                        <Button variant="outline" className="justify-start">
-                                            <Link
-                                                href="/profile"
-                                                className="flex w-full items-center"
-                                            >
-                                                <Settings className="mr-2 h-4 w-4" />
-                                                Profile Settings
-                                            </Link>
-                                        </Button>
-                                        <Button
-                                            variant="ghost"
-                                            className="justify-start text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                                        <Link
+                                            href={dashboardRouteByRole[user.role]}
+                                            className="inline-flex h-9 w-full cursor-pointer items-center justify-start rounded-md border border-input bg-background px-3 text-sm font-medium transition-colors hover:bg-accent"
+                                        >
+                                            <LayoutDashboard className="mr-2 h-4 w-4" />
+                                            Dashboard
+                                        </Link>
+                                        <Link
+                                            href="/profile"
+                                            className="inline-flex h-9 w-full cursor-pointer items-center justify-start rounded-md border border-input bg-background px-3 text-sm font-medium transition-colors hover:bg-accent"
+                                        >
+                                            <Settings className="mr-2 h-4 w-4" />
+                                            Profile Settings
+                                        </Link>
+                                        <button
+                                            type="button"
+                                            className="inline-flex h-9 w-full cursor-pointer items-center justify-start rounded-md px-3 text-sm font-medium text-rose-600 transition-colors hover:bg-rose-50 hover:text-rose-700"
                                         >
                                             <LogOut className="mr-2 h-4 w-4" />
                                             Logout
-                                        </Button>
+                                        </button>
                                     </>
                                 ) : (
                                     <>
-                                        <Button variant="outline">
-                                            <Link href="/login" className="w-full">
-                                                Login
-                                            </Link>
-                                        </Button>
-                                        <Button className="bg-teal-600 text-white hover:bg-teal-700">
-                                            <Link href="/register" className="w-full">
-                                                Register
-                                            </Link>
-                                        </Button>
+                                        <Link
+                                            href="/login"
+                                            className="inline-flex h-9 w-full cursor-pointer items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium transition-colors hover:bg-accent"
+                                        >
+                                            Login
+                                        </Link>
+                                        <Link
+                                            href="/register"
+                                            className="inline-flex h-9 w-full cursor-pointer items-center justify-center rounded-md bg-teal-600 px-4 text-sm font-medium text-white transition-colors hover:bg-teal-700"
+                                        >
+                                            Register
+                                        </Link>
                                     </>
                                 )}
                             </div>

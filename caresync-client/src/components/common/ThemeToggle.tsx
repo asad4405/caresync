@@ -4,27 +4,31 @@ import { Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function ThemeToggle() {
-    const handleToggle = () => {
-        const root = document.documentElement;
-        const isDark = root.classList.toggle("dark");
-        try {
-            localStorage.setItem("caresync-theme", isDark ? "dark" : "light");
-        } catch {
-            
-        }
-    };
+  function handleToggle() {
+    const root = document.documentElement;
+    const isDark = !root.classList.contains("dark");
+    const theme = isDark ? "dark" : "light";
 
-    return (
-        <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            onClick={handleToggle}
-            aria-label="Toggle theme"
-            className="relative"
-        >
-            <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-            <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-        </Button>
-    );
+    root.classList.toggle("dark", isDark);
+    root.setAttribute("data-theme", theme);
+    root.style.colorScheme = theme;
+
+    try {
+      localStorage.setItem("caresync-theme", theme);
+    } catch {}
+  }
+
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      onClick={handleToggle}
+      aria-label="Toggle theme"
+      className="cursor-pointer rounded-xl"
+    >
+      <Sun className="hidden h-4 w-4 dark:block" />
+      <Moon className="block h-4 w-4 dark:hidden" />
+    </Button>
+  );
 }
