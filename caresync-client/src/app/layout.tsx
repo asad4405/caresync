@@ -15,13 +15,33 @@ export const metadata: Metadata = {
         "Connect with verified medical specialists, get AI-guided health triage, and book in-person or online consultations with instant Stripe payment verification.",
 };
 
+const themeInitScript = `
+  (function() {
+    try {
+      var saved = localStorage.getItem("caresync-theme");
+      if (saved === "dark") {
+        document.documentElement.classList.add("dark");
+      } else {
+        document.documentElement.classList.remove("dark");
+      }
+    } catch (e) {}
+  })();
+`;
+
 export default function RootLayout({
     children,
 }: Readonly<{
     children: React.ReactNode;
 }>) {
     return (
-        <html lang="en" className={`${openSans.variable} h-full antialiased`}>
+        <html
+            lang="en"
+            suppressHydrationWarning
+            className={`${openSans.variable} h-full antialiased`}
+        >
+            <head>
+                <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+            </head>
             <body
                 className={`${openSans.className} flex min-h-full flex-col bg-background text-foreground`}
             >

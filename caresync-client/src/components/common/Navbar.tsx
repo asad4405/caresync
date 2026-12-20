@@ -27,6 +27,7 @@ import {
     SheetTitle,
     SheetTrigger,
 } from "@/components/ui/sheet";
+import { ThemeToggle } from "@/components/common/ThemeToggle";
 
 type UserRole = "Admin" | "Operator" | "Patient";
 
@@ -64,7 +65,7 @@ interface NavbarProps {
 export default function Navbar({ user = null }: NavbarProps) {
     return (
         <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/85 backdrop-blur-md">
-            <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
+            <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 md:px-6">
                 {/* Brand Identity */}
                 <Link
                     href="/"
@@ -102,13 +103,12 @@ export default function Navbar({ user = null }: NavbarProps) {
 
                 {/* Right Side Actions (Desktop) */}
                 <div className="hidden items-center gap-3 md:flex">
+                    <ThemeToggle />
+
                     {user ? (
                         <DropdownMenu>
-                            <DropdownMenuTrigger >
-                                <button
-                                    type="button"
-                                    className="flex items-center gap-2.5 rounded-full border border-border/70 bg-card py-1 pl-1 pr-3 text-left transition hover:bg-muted/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
-                                >
+                            <DropdownMenuTrigger>
+                                <div className="flex cursor-pointer items-center gap-2.5 rounded-full border border-border/70 bg-card py-1 pl-1 pr-3 text-left transition hover:bg-muted/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
                                     <Avatar className="h-8 w-8">
                                         <AvatarImage src={user.image} alt={user.name} />
                                         <AvatarFallback className="bg-teal-100 text-xs font-semibold text-teal-700">
@@ -131,7 +131,7 @@ export default function Navbar({ user = null }: NavbarProps) {
                                             {user.role}
                                         </Badge>
                                     </div>
-                                </button>
+                                </div>
                             </DropdownMenuTrigger>
 
                             <DropdownMenuContent align="end" className="w-56">
@@ -144,23 +144,23 @@ export default function Navbar({ user = null }: NavbarProps) {
                                     </div>
                                 </DropdownMenuLabel>
                                 <DropdownMenuSeparator />
-                                <DropdownMenuItem >
+                                <DropdownMenuItem>
                                     <Link
                                         href={dashboardRouteByRole[user.role]}
-                                        className="flex cursor-pointer items-center gap-2"
+                                        className="flex w-full cursor-pointer items-center gap-2"
                                     >
                                         <LayoutDashboard className="h-4 w-4" />
                                         Dashboard ({user.role})
                                     </Link>
                                 </DropdownMenuItem>
-                                <DropdownMenuItem >
+                                <DropdownMenuItem>
                                     <Link
                                         href={
                                             user.role === "Operator"
                                                 ? "/dashboard/operator"
                                                 : "/dashboard/patient"
                                         }
-                                        className="flex cursor-pointer items-center gap-2"
+                                        className="flex w-full cursor-pointer items-center gap-2"
                                     >
                                         <CalendarClock className="h-4 w-4" />
                                         {user.role === "Operator"
@@ -168,10 +168,10 @@ export default function Navbar({ user = null }: NavbarProps) {
                                             : "My Appointments"}
                                     </Link>
                                 </DropdownMenuItem>
-                                <DropdownMenuItem >
+                                <DropdownMenuItem>
                                     <Link
                                         href="/profile"
-                                        className="flex cursor-pointer items-center gap-2"
+                                        className="flex w-full cursor-pointer items-center gap-2"
                                     >
                                         <Settings className="h-4 w-4" />
                                         Profile Settings
@@ -186,23 +186,22 @@ export default function Navbar({ user = null }: NavbarProps) {
                         </DropdownMenu>
                     ) : (
                         <>
-                            <Button variant="ghost" >
+                            <Button variant="ghost">
                                 <Link href="/login">Login</Link>
                             </Button>
-                            <Button
-                                className="bg-teal-600 text-white hover:bg-teal-700"
-                                
-                            >
+                            <Button className="bg-teal-600 text-white hover:bg-teal-700">
                                 <Link href="/register">Register</Link>
                             </Button>
                         </>
                     )}
                 </div>
 
-                {/* Mobile Menu (ShadCN Sheet — No useState needed) */}
-                <div className="md:hidden">
+                {/* Mobile Actions & Menu */}
+                <div className="flex items-center gap-2 md:hidden">
+                    <ThemeToggle />
+
                     <Sheet>
-                        <SheetTrigger >
+                        <SheetTrigger>
                             <Button variant="outline" size="icon" aria-label="Open menu">
                                 <Menu className="h-5 w-5" />
                             </Button>
@@ -253,14 +252,20 @@ export default function Navbar({ user = null }: NavbarProps) {
                                                 </Badge>
                                             </div>
                                         </div>
-                                        <Button variant="outline" className="justify-start" >
-                                            <Link href={dashboardRouteByRole[user.role]}>
+                                        <Button variant="outline" className="justify-start">
+                                            <Link
+                                                href={dashboardRouteByRole[user.role]}
+                                                className="flex w-full items-center"
+                                            >
                                                 <LayoutDashboard className="mr-2 h-4 w-4" />
                                                 Dashboard
                                             </Link>
                                         </Button>
-                                        <Button variant="outline" className="justify-start" >
-                                            <Link href="/profile">
+                                        <Button variant="outline" className="justify-start">
+                                            <Link
+                                                href="/profile"
+                                                className="flex w-full items-center"
+                                            >
                                                 <Settings className="mr-2 h-4 w-4" />
                                                 Profile Settings
                                             </Link>
@@ -275,14 +280,15 @@ export default function Navbar({ user = null }: NavbarProps) {
                                     </>
                                 ) : (
                                     <>
-                                        <Button variant="outline" >
-                                            <Link href="/login">Login</Link>
+                                        <Button variant="outline">
+                                            <Link href="/login" className="w-full">
+                                                Login
+                                            </Link>
                                         </Button>
-                                        <Button
-                                            className="bg-teal-600 text-white hover:bg-teal-700"
-                                            
-                                        >
-                                            <Link href="/register">Register</Link>
+                                        <Button className="bg-teal-600 text-white hover:bg-teal-700">
+                                            <Link href="/register" className="w-full">
+                                                Register
+                                            </Link>
                                         </Button>
                                     </>
                                 )}
