@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { jwt } from "better-auth/plugins";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 
@@ -67,4 +68,16 @@ export const auth = betterAuth({
             },
         },
     },
+    plugins: [
+        jwt({
+            jwt: {
+                definePayload: ({ user }) => ({
+                    id: user.id,
+                    email: user.email,
+                    role: (user as { role?: string }).role ?? "Patient",
+                    status: (user as { status?: string }).status ?? "active",
+                }),
+            },
+        }),
+    ],
 });

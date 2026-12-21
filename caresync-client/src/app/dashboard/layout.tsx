@@ -70,8 +70,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     if (actualRole !== role) return null;
 
     return (
-        <div className="grid min-h-[calc(100vh-12rem)] gap-6 py-6 md:grid-cols-12">
-            <div className="md:col-span-3">
+        <div className="grid min-h-[calc(100vh-12rem)] gap-6 py-3 md:grid-cols-12 md:py-6">
+            <div className="hidden md:col-span-3 md:block">
                 <DashboardSidebar
                     role={role}
                     mobileOpen={mobileOpen}

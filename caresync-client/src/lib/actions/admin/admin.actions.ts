@@ -1,0 +1,78 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { fetchWithAuth } from "@/lib/fetchWithAuth";
+import type { ApiResponse } from "@/types/api.types";
+import type {
+    AdminUser,
+    GlobalAnalytics,
+    OperatorStatus,
+    TransactionItem,
+    UserRole,
+    VerifyOperatorPayload,
+} from "@/types/admin.types";
+
+const API_BASE =
+    process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api/v1";
+
+async function parseResponse<T>(res: Response): Promise<ApiResponse<T>> {
+    const json = (await res.json()) as ApiResponse<T>;
+    if (!res.ok || !json.success) {
+        throw new Error(json.message || `Request failed (${res.status})`);
+    }
+    return json;
+}
+
+export async function getOperatorsAction(status?: OperatorStatus) {
+    const query = status ? `?status=${encodeURIComponent(status)}` : "";
+    const res = await fetchWithAuth(`${API_BASE}/admin/operators${query}`, {
+        method: "GET",
+        cache: "no-store",
+    });
+    return parseResponse<AdminUser[]>(res);
+}
+
+export async function verifyOperatorAction(
+    operatorId: string,
+    payload: VerifyOperatorPayload
+) {
+    const res = await fetchWithAuth(
+        `${API_BASE}/admin/operators/${operatorId}/verify`,
+        {
+            method: "PATCH",
+            body: JSON.stringify(payload),
+        }
+    );
+    const data = await parseResponse<AdminUser>(res);
+    revalidatePath("/dashboard/admin");
+    return data;
+}
+
+export async function changeUserRoleAction(userId: string, role: UserRole) {
+    const res = await fetchWithAuth(`${API_BASE}/admin/users/${userId}/role`, {
+        method: "PATCH",
+        body: JSON.stringify({ role }),
+    });
+    const data = await parseResponse<AdminUser>(res);
+    revalidatePath("/dashboard/admin");
+    return data;
+}
+
+export async function getTransactionsAction(limit = 50) {
+    const res = await fetchWithAuth(
+        `${API_BASE}/admin/transactions?limit=${limit}`,
+        {
+            method: "GET",
+            cache: "no-store",
+        }
+    );
+    return parseResponse<TransactionItem[]>(res);
+}
+
+export async function getGlobalAnalyticsAction() {
+    const res = await fetchWithAuth(`${API_BASE}/admin/analytics`, {
+        method: "GET",
+        cache: "no-store",
+    });
+    return parseResponse<GlobalAnalytics>(res);
+}
