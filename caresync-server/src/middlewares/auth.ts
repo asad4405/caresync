@@ -1,5 +1,11 @@
 import type { Request, Response, NextFunction } from "express";
-import { jwtVerify, type JWTPayload } from "jose";
+import {
+    createRemoteJWKSet,
+    decodeProtectedHeader,
+    jwtVerify,
+    type JWTPayload,
+    type RemoteJWKSet,
+} from "jose";
 
 export type UserRole = "Admin" | "Operator" | "Patient";
 
@@ -12,6 +18,43 @@ export interface AuthUser {
 
 export interface AuthRequest extends Request {
     user?: AuthUser;
+}
+
+let cachedJwksUrl: string | undefined;
+let cachedJwksResolver: RemoteJWKSet | undefined;
+
+function getJwksResolver(): RemoteJWKSet {
+    const baseUrl = (process.env.BETTER_AUTH_URL ?? "http://localhost:3000").replace(
+        /\/+$/,
+        ""
+    );
+    const jwksUrl =
+        process.env.BETTER_AUTH_JWKS_URL ?? `${baseUrl}/api/auth/jwks`;
+
+    if (!cachedJwksResolver || cachedJwksUrl !== jwksUrl) {
+        cachedJwksResolver = createRemoteJWKSet(new URL(jwksUrl));
+        cachedJwksUrl = jwksUrl;
+    }
+
+    return cachedJwksResolver;
+}
+
+async function verifyBearerToken(token: string): Promise<JWTPayload> {
+    const { alg } = decodeProtectedHeader(token);
+
+    if (alg?.startsWith("HS")) {
+        const secretValue = process.env.JWT_SECRET;
+        if (!secretValue) {
+            throw new Error("JWT_SECRET_MISSING");
+        }
+        const secret = new TextEncoder().encode(secretValue);
+        const { payload } = await jwtVerify(token, secret);
+        return payload;
+    }
+
+    const jwks = getJwksResolver();
+    const { payload } = await jwtVerify(token, jwks);
+    return payload;
 }
 
 export function requireAuth(allowedRoles?: UserRole[]) {
@@ -29,16 +72,7 @@ export function requireAuth(allowedRoles?: UserRole[]) {
                 });
             }
 
-            const secretValue = process.env.JWT_SECRET;
-            if (!secretValue) {
-                return res.status(500).json({
-                    success: false,
-                    message: "JWT_SECRET is not configured.",
-                });
-            }
-
-            const secret = new TextEncoder().encode(secretValue);
-            const { payload } = await jwtVerify(token, secret);
+            const payload = await verifyBearerToken(token);
             const decoded = payload as JWTPayload & AuthUser;
 
             const validRoles: UserRole[] = ["Admin", "Operator", "Patient"];
@@ -75,7 +109,14 @@ export function requireAuth(allowedRoles?: UserRole[]) {
             };
 
             next();
-        } catch {
+        } catch (error) {
+            if (error instanceof Error && error.message === "JWT_SECRET_MISSING") {
+                return res.status(500).json({
+                    success: false,
+                    message: "JWT_SECRET is not configured.",
+                });
+            }
+
             return res.status(401).json({
                 success: false,
                 message: "Invalid or expired token.",
