@@ -7,7 +7,7 @@ export interface AuthUser {
     id: string;
     email: string;
     role: UserRole;
-    status?: "active" | "pending" | "suspended";
+    status?: "active" | "pending" | "suspended" | "rejected";
 }
 
 export interface AuthRequest extends Request {
@@ -18,10 +18,9 @@ export function requireAuth(allowedRoles?: UserRole[]) {
     return async (req: AuthRequest, res: Response, next: NextFunction) => {
         try {
             const authHeader = req.headers.authorization;
-            const bearerToken = authHeader?.startsWith("Bearer ")
+            const token = authHeader?.startsWith("Bearer ")
                 ? authHeader.slice(7)
                 : undefined;
-            const token = bearerToken || req.cookies?.token;
 
             if (!token) {
                 return res.status(401).json({
@@ -42,17 +41,22 @@ export function requireAuth(allowedRoles?: UserRole[]) {
             const { payload } = await jwtVerify(token, secret);
             const decoded = payload as JWTPayload & AuthUser;
 
-            if (!decoded.id || !decoded.email || !decoded.role) {
+            const validRoles: UserRole[] = ["Admin", "Operator", "Patient"];
+            if (
+                typeof decoded.id !== "string" ||
+                typeof decoded.email !== "string" ||
+                !validRoles.includes(decoded.role)
+            ) {
                 return res.status(401).json({
                     success: false,
                     message: "Invalid token payload.",
                 });
             }
 
-            if (decoded.status === "suspended") {
+            if (decoded.status && decoded.status !== "active") {
                 return res.status(403).json({
                     success: false,
-                    message: "Account is suspended.",
+                    message: "Account is not active.",
                 });
             }
 
