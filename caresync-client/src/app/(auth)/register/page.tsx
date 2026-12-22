@@ -16,6 +16,7 @@ import {
 import { toast } from "sonner";
 import { signUp } from "@/lib/auth-client";
 import { uploadImageToImgBB } from "@/lib/upload-imgbb";
+import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 
@@ -341,6 +342,19 @@ export default function RegisterPage() {
                             : `Register as ${selectedRole}`}
                     </Button>
                 </form>
+
+                <div className="my-5 flex items-center gap-3">
+                    <div className="h-px flex-1 bg-border" />
+                    <span className="text-xs uppercase text-muted-foreground">or</span>
+                    <div className="h-px flex-1 bg-border" />
+                </div>
+
+                <div className="space-y-2">
+                    <GoogleSignInButton label="Continue with Google (Patient)" />
+                    <p className="text-center text-[11px] text-muted-foreground">
+                        Google sign-up always creates a Patient account. Doctors/Clinics should register with email above.
+                    </p>
+                </div>
 
                 <p className="mt-5 text-center text-sm text-muted-foreground">
                     Already have an account?{" "}

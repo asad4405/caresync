@@ -27,6 +27,16 @@ export const auth = betterAuth({
     emailAndPassword: {
         enabled: true,
     },
+    ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+        ? {
+              socialProviders: {
+                  google: {
+                      clientId: process.env.GOOGLE_CLIENT_ID,
+                      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+                  },
+              },
+          }
+        : {}),
     database: mongodbAdapter(db, {
         client,
     }),
@@ -49,12 +59,17 @@ export const auth = betterAuth({
     databaseHooks: {
         user: {
             create: {
-                before: async (user) => {
+                before: async (user, ctx) => {
+                    const isOAuthCallback = Boolean(
+                        ctx?.path?.includes("/callback") ||
+                            ctx?.path?.includes("/oauth2")
+                    );
                     const rawRole = (user as { role?: string }).role;
-                    const role =
-                        rawRole && ALLOWED_SIGNUP_ROLES.has(rawRole)
-                            ? rawRole
-                            : "Patient";
+                    const role = isOAuthCallback
+                        ? "Patient"
+                        : rawRole && ALLOWED_SIGNUP_ROLES.has(rawRole)
+                          ? rawRole
+                          : "Patient";
                     const status = role === "Operator" ? "pending" : "active";
 
                     return {

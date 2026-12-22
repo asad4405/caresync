@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Stethoscope } from "lucide-react";
 import { toast } from "sonner";
 import { authClient, signIn, useSession } from "@/lib/auth-client";
+import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 import { Button } from "@/components/ui/button";
 
 type AuthFormState = {
@@ -173,6 +174,14 @@ export default function LoginPage() {
                         {isPending ? "Signing in..." : "Login"}
                     </Button>
                 </form>
+
+                <div className="my-5 flex items-center gap-3">
+                    <div className="h-px flex-1 bg-border" />
+                    <span className="text-xs uppercase text-muted-foreground">or</span>
+                    <div className="h-px flex-1 bg-border" />
+                </div>
+
+                <GoogleSignInButton label="Continue with Google" />
 
                 <p className="mt-5 text-center text-sm text-muted-foreground">
                     New to CareSync?{" "}
