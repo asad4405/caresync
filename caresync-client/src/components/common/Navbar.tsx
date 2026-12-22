@@ -60,6 +60,13 @@ export default function Navbar() {
     const scheduleHref =
         role === "Operator" ? "/dashboard/operator" : "/dashboard/patient";
 
+    const profileHref =
+        role === "Admin"
+            ? "/dashboard/admin/profile"
+            : role === "Operator"
+                ? "/dashboard/operator/profile"
+                : "/dashboard/patient/profile";
+
     useEffect(() => {
         function handleOutsideClick(e: MouseEvent) {
             if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
@@ -176,7 +183,7 @@ export default function Navbar() {
                                     </Link>
 
                                     <Link
-                                        href="/profile"
+                                        href={profileHref}
                                         onClick={() => setMenuOpen(false)}
                                         className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm hover:bg-muted"
                                     >
@@ -251,7 +258,7 @@ export default function Navbar() {
                                             Dashboard ({role})
                                         </Link>
                                         <Link
-                                            href="/profile"
+                                            href={profileHref}
                                             onClick={() => setMobileOpen(false)}
                                             className="rounded-md border px-3 py-2 text-sm font-medium"
                                         >

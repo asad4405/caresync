@@ -31,21 +31,21 @@ export const DASHBOARD_NAV_BY_ROLE: Record<DashboardRole, DashboardNavItem[]> = 
         { label: "My Appointments", href: "/dashboard/patient/appointments", icon: CalendarCheck },
         { label: "Payment History", href: "/dashboard/patient/payments", icon: CreditCard },
         { label: "AI Health Assistant", href: "/ai-assistant", icon: Sparkles },
-        { label: "Profile Settings", href: "/dashboard/profile", icon: UserCog },
+        { label: "Profile Settings", href: "/dashboard/patient/profile", icon: UserCog },
     ],
     Operator: [
         { label: "Overview", href: "/dashboard/operator", icon: LayoutDashboard },
         { label: "Schedule & Slots", href: "/dashboard/operator/slots", icon: Clock },
         { label: "Patients Queue", href: "/dashboard/operator/queue", icon: Users },
         { label: "Analytics & Earnings", href: "/dashboard/operator/analytics", icon: BarChart3 },
-        { label: "Profile Settings", href: "/dashboard/profile", icon: UserCog },
+        { label: "Profile Settings", href: "/dashboard/operator/profile", icon: UserCog },
     ],
     Admin: [
         { label: "Overview", href: "/dashboard/admin", icon: LayoutDashboard },
         { label: "Doctor Verification", href: "/dashboard/admin/verification", icon: ShieldCheck },
         { label: "Global Analytics", href: "/dashboard/admin/analytics", icon: BarChart3 },
         { label: "Transaction Audit", href: "/dashboard/admin/transactions", icon: Receipt },
-        { label: "Profile Settings", href: "/dashboard/profile", icon: UserCog },
+        { label: "Profile Settings", href: "/dashboard/admin/profile", icon: UserCog },
     ],
 };
 
@@ -70,11 +70,10 @@ export function DashboardNav({ role, onNavigate }: DashboardNavProps) {
                         key={item.href}
                         href={item.href}
                         onClick={onNavigate}
-                        className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
-                            isActive
-                                ? "bg-teal-600 text-white shadow-xs"
-                                : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                        }`}
+                        className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${isActive
+                            ? "bg-teal-600 text-white shadow-xs"
+                            : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                            }`}
                     >
                         <Icon className="h-4 w-4" />
                         <span>{item.label}</span>
