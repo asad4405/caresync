@@ -4,13 +4,12 @@ import { requireAuth } from "../middlewares/auth.js";
 import adminRoutes from "../modules/admin/admin.routes.js";
 import { operatorAnalyticsController } from "../modules/operator/analytics/analytics.controller.js";
 import operatorRoutes from "../modules/operator/operator.routes.js";
+import patientAppointmentsRoutes from "../modules/patient/appointments/appointments.routes.js";
 import doctorsRoutes from "../modules/web/doctors/doctors.routes.js";
 
 const router = Router();
 
-// web
-router.use("/doctors", doctorsRoutes);
-
+// health
 router.get("/health", async (_req, res) => {
     try {
         await getDb().command({ ping: 1 });
@@ -27,13 +26,21 @@ router.get("/health", async (_req, res) => {
     }
 });
 
-router.use("/admin", adminRoutes);
-router.use("/operator", operatorRoutes);
+// web
+router.use("/doctors", doctorsRoutes);
 
+// patient
+router.use("/appointments", patientAppointmentsRoutes);
+
+// operator
+router.use("/operator", operatorRoutes);
 router.get(
     "/analytics/operator",
     requireAuth(["Operator"]),
     operatorAnalyticsController
 );
+
+// admin
+router.use("/admin", adminRoutes);
 
 export default router;
