@@ -13,6 +13,7 @@ import {
     Receipt,
     UserCog,
     Sparkles,
+    Bookmark,
     Home,
     type LucideIcon,
 } from "lucide-react";
@@ -29,6 +30,7 @@ export const DASHBOARD_NAV_BY_ROLE: Record<DashboardRole, DashboardNavItem[]> = 
     Patient: [
         { label: "Overview", href: "/dashboard/patient", icon: LayoutDashboard },
         { label: "My Appointments", href: "/dashboard/patient/appointments", icon: CalendarCheck },
+        { label: "Saved Specialists", href: "/dashboard/patient/saved", icon: Bookmark },
         { label: "Payment History", href: "/dashboard/patient/payments", icon: CreditCard },
         { label: "AI Health Assistant", href: "/ai-assistant", icon: Sparkles },
         { label: "Profile Settings", href: "/dashboard/patient/profile", icon: UserCog },

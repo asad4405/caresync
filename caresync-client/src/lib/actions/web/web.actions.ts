@@ -137,6 +137,44 @@ export async function getDoctorByIdAction(
     }
 }
 
+export async function getSavedDoctorsAction(): Promise<{
+    success: boolean;
+    message?: string;
+    data: DoctorItem[];
+}> {
+    try {
+        const res = await fetchWithAuth(`${BASE_URL}/doctors/saved`, {
+            method: "GET",
+            cache: "no-store",
+        });
+
+        const json = await parseJsonSafe<{
+            success?: boolean;
+            message?: string;
+            data?: DoctorItem[];
+        }>(res);
+
+        if (!res.ok) {
+            return {
+                success: false,
+                message: json?.message ?? "Failed to load saved specialists.",
+                data: [],
+            };
+        }
+
+        return {
+            success: true,
+            data: json?.data ?? [],
+        };
+    } catch {
+        return {
+            success: false,
+            message: "Network error loading saved specialists.",
+            data: [],
+        };
+    }
+}
+
 export interface ToggleSavedDoctorResult {
     success: boolean;
     saved?: boolean;
@@ -180,6 +218,9 @@ export async function toggleSavedDoctorAction(
         const saved = Boolean(json?.data?.saved);
         revalidatePath("/doctors");
         revalidatePath(`/doctors/${doctorId}`);
+        revalidatePath("/dashboard/patient");
+        revalidatePath("/dashboard/patient/saved");
+        revalidatePath("/");
 
         return {
             success: true,

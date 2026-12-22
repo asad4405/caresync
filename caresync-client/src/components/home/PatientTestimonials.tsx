@@ -1,7 +1,15 @@
-import { Star, Quote, CheckCircle2 } from "lucide-react";
+"use client";
 
-import { Badge } from "@/components/ui/badge";
+import { useState } from "react";
+import {
+    CheckCircle2,
+    ChevronLeft,
+    ChevronRight,
+    Quote,
+    Star,
+} from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 
 const testimonials = [
     {
@@ -10,7 +18,7 @@ const testimonials = [
         department: "Cardiology",
         rating: 5,
         comment:
-            "Booking a cardiologist for my father used to take days of phone calls. With CareSync, we found a verified specialist, paid via Stripe, and got the video consultation confirmed in under 5 minutes.",
+            "Booking a cardiologist for my father used to take days of phone calls. With CareSync, we found a verified specialist, completed checkout, and got the video consultation confirmed in under 5 minutes.",
         initials: "FA",
     },
     {
@@ -19,7 +27,7 @@ const testimonials = [
         department: "Neurology",
         rating: 5,
         comment:
-            "I used the AI Health Assistant first because I wasn't sure which department to visit. It suggested Neurology, and the doctor I booked was punctual, thorough, and super easy to follow up with.",
+            "I used the AI Health Assistant first because I wasn't sure which department to visit. It suggested Neurology, and the doctor I booked was punctual, thorough, and easy to follow up with.",
         initials: "SI",
     },
     {
@@ -28,39 +36,104 @@ const testimonials = [
         department: "Pediatrics",
         rating: 5,
         comment:
-            "The HD telehealth call worked smoothly even on mobile data. Having our prescription and appointment summary saved in the patient dashboard makes follow-up visits completely stress-free.",
+            "The telehealth consultation worked smoothly even on mobile data. Having our digital prescription and appointment summary saved in the patient dashboard makes follow-up visits stress-free.",
         initials: "TR",
-    }
+    },
+    {
+        name: "Nafis Chowdhury",
+        location: "Rajshahi",
+        department: "Dermatology",
+        rating: 5,
+        comment:
+            "Transparent consultation fees and verified chamber timings saved me a long wait at the clinic. The slot I picked started right on time and the digital prescription was ready immediately.",
+        initials: "NC",
+    },
+    {
+        name: "Maliha Tabassum",
+        location: "Khulna",
+        department: "Orthopedics",
+        rating: 5,
+        comment:
+            "My mother needed an orthopedic follow-up after her knee injury. Being able to filter specialists by location and fee helped us choose the right doctor within minutes.",
+        initials: "MT",
+    },
+    {
+        name: "Rafiqul Hasan",
+        location: "Dhaka",
+        department: "General Medicine",
+        rating: 5,
+        comment:
+            "Everything from symptom notes before the visit to downloadable follow-up advice is well organized. CareSync makes managing family consultations genuinely effortless.",
+        initials: "RH",
+    },
 ];
 
+const PAGE_SIZE = 3;
+
 export default function PatientTestimonials() {
+    const totalSlides = Math.ceil(testimonials.length / PAGE_SIZE);
+    const [slideIndex, setSlideIndex] = useState(0);
+
+    const visibleTestimonials = testimonials.slice(
+        slideIndex * PAGE_SIZE,
+        slideIndex * PAGE_SIZE + PAGE_SIZE
+    );
+
+    const handlePrev = () => {
+        setSlideIndex((prev) => (prev === 0 ? totalSlides - 1 : prev - 1));
+    };
+
+    const handleNext = () => {
+        setSlideIndex((prev) => (prev === totalSlides - 1 ? 0 : prev + 1));
+    };
+
     return (
         <section className="border-t border-border/60 py-14 md:py-20">
-            {/* Section Header */}
-            <div className="mx-auto mb-12 flex max-w-2xl flex-col items-center text-center">
-                <Badge
-                    variant="outline"
-                    className="mb-3 rounded-full border-teal-200 bg-teal-50 px-3.5 py-1 text-xs font-medium text-teal-700 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-300"
-                >
-                    Patient Stories
-                </Badge>
-                <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-                    Trusted by{" "}
-                    <span className="text-teal-600 dark:text-teal-400">
-                        Thousands of Patients
-                    </span>
-                </h2>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
-                    Real experiences from people who booked online and in-person
-                    specialist care through CareSync.
-                </p>
+            <div className="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+                <div className="max-w-2xl">
+                    <Badge
+                        variant="outline"
+                        className="mb-3 rounded-full border-teal-200 bg-teal-50 px-3.5 py-1 text-xs font-medium text-teal-700 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-300"
+                    >
+                        Patient Stories
+                    </Badge>
+                    <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                        Trusted by{" "}
+                        <span className="text-teal-600 dark:text-teal-400">
+                            Thousands of Patients
+                        </span>
+                    </h2>
+                    <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
+                        Real experiences from patients who booked online and in-person
+                        specialist care through CareSync.
+                    </p>
+                </div>
+
+                <div className="flex items-center gap-2 self-start sm:self-auto">
+                    <button
+                        type="button"
+                        onClick={handlePrev}
+                        aria-label="Previous testimonials"
+                        className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-border bg-card text-foreground transition hover:border-teal-300 hover:bg-muted dark:hover:border-teal-800"
+                    >
+                        <ChevronLeft className="h-4 w-4" />
+                    </button>
+                    <button
+                        type="button"
+                        onClick={handleNext}
+                        aria-label="Next testimonials"
+                        className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-border bg-card text-foreground transition hover:border-teal-300 hover:bg-muted dark:hover:border-teal-800"
+                    >
+                        <ChevronRight className="h-4 w-4" />
+                    </button>
+                </div>
             </div>
 
             <div className="grid gap-6 md:grid-cols-3">
-                {testimonials.map((item) => (
+                {visibleTestimonials.map((item) => (
                     <div
                         key={item.name}
-                        className="flex flex-col justify-between rounded-2xl border border-border bg-card p-6 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-md dark:hover:border-teal-800"
+                        className="flex h-full flex-col justify-between rounded-2xl border border-border bg-card p-6 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-md dark:hover:border-teal-800"
                     >
                         <div>
                             <div className="mb-4 flex items-center justify-between">
@@ -82,13 +155,11 @@ export default function PatientTestimonials() {
                                 />
                             </div>
 
-                            {/* Review Text */}
                             <p className="text-sm leading-relaxed text-muted-foreground">
                                 &ldquo;{item.comment}&rdquo;
                             </p>
                         </div>
 
-                        {/* Author Info */}
                         <div className="mt-6 flex items-center justify-between border-t border-border/70 pt-4">
                             <div className="flex items-center gap-3">
                                 <Avatar className="h-10 w-10">
@@ -111,6 +182,22 @@ export default function PatientTestimonials() {
                             </div>
                         </div>
                     </div>
+                ))}
+            </div>
+
+            <div className="mt-8 flex items-center justify-center gap-2">
+                {Array.from({ length: totalSlides }).map((_, idx) => (
+                    <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setSlideIndex(idx)}
+                        aria-label={`Show testimonial slide ${idx + 1}`}
+                        className={`h-2 cursor-pointer rounded-full transition-all ${
+                            slideIndex === idx
+                                ? "w-7 bg-teal-600 dark:bg-teal-400"
+                                : "w-2 bg-border hover:bg-muted-foreground/50"
+                        }`}
+                    />
                 ))}
             </div>
         </section>

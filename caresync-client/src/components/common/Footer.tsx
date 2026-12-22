@@ -1,11 +1,13 @@
 import Link from "next/link";
 import {
-    Stethoscope,
+    AlertTriangle,
+    Globe,
     Mail,
-    Phone,
     MapPin,
+    Phone,
     ShieldCheck,
     Sparkles,
+    Stethoscope,
 } from "lucide-react";
 
 const quickLinks = [
@@ -17,19 +19,30 @@ const quickLinks = [
 ];
 
 const departments = [
-    { label: "Cardiology", href: "/doctors?specialty=cardiology" },
-    { label: "Neurology", href: "/doctors?specialty=neurology" },
-    { label: "Pediatrics", href: "/doctors?specialty=pediatrics" },
-    { label: "Dermatology", href: "/doctors?specialty=dermatology" },
-    { label: "Orthopedics", href: "/doctors?specialty=orthopedics" },
+    { label: "Cardiology", href: "/doctors?department=Cardiology" },
+    { label: "Neurology", href: "/doctors?department=Neurology" },
+    { label: "Pediatrics", href: "/doctors?department=Pediatrics" },
+    { label: "Dermatology", href: "/doctors?department=Dermatology" },
+    { label: "Orthopedics", href: "/doctors?department=Orthopedics" },
 ];
+
+function XLogoIcon() {
+    return (
+        <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            className="h-4 w-4 fill-current"
+        >
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+        </svg>
+    );
+}
 
 export default function Footer() {
     return (
         <footer className="mt-10 border-t border-border/70 bg-card/60">
             <div className="mx-auto max-w-7xl px-4 py-12 md:px-6 md:py-16">
                 <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
-                    
                     <div className="lg:col-span-4">
                         <Link
                             href="/"
@@ -52,12 +65,31 @@ export default function Footer() {
                         <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
                             Connect with verified medical specialists, get AI-guided health
                             triage, and book in-person or online consultations with instant
-                            Stripe payment verification.
+                            payment verification.
                         </p>
 
-                        <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-teal-200/80 bg-teal-50/70 px-3 py-1 text-xs font-medium text-teal-700 dark:border-teal-900 dark:bg-teal-950/50 dark:text-teal-300">
-                            <ShieldCheck className="h-3.5 w-3.5" />
-                            Verified Healthcare Platform
+                        <div className="mt-5 flex flex-wrap items-center gap-3">
+                            <div className="inline-flex items-center gap-2 rounded-full border border-teal-200/80 bg-teal-50/70 px-3 py-1 text-xs font-medium text-teal-700 dark:border-teal-900 dark:bg-teal-950/50 dark:text-teal-300">
+                                <ShieldCheck className="h-3.5 w-3.5" />
+                                Verified Healthcare Platform
+                            </div>
+
+                            <a
+                                href="https://x.com"
+                                target="_blank"
+                                rel="noreferrer"
+                                aria-label="CareSync on X"
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-colors hover:border-teal-300 hover:text-foreground dark:hover:border-teal-800"
+                            >
+                                <XLogoIcon />
+                            </a>
+                            <Link
+                                href="/doctors"
+                                aria-label="CareSync Specialist Portal"
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-colors hover:border-teal-300 hover:text-foreground dark:hover:border-teal-800"
+                            >
+                                <Globe className="h-4 w-4" />
+                            </Link>
                         </div>
                     </div>
 
@@ -131,9 +163,30 @@ export default function Footer() {
                     </div>
                 </div>
 
-                <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-border/70 pt-6 text-xs text-muted-foreground sm:flex-row">
+                {/* Medical Health Disclaimer */}
+                <div className="mt-10 flex items-start gap-2.5 rounded-2xl border border-border/70 bg-muted/40 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                    <p>
+                        <strong className="font-semibold text-foreground">
+                            Health Disclaimer:
+                        </strong>{" "}
+                        CareSync facilitates specialist scheduling and preliminary AI health
+                        triage for informational purposes only. It does not replace
+                        in-person clinical diagnosis or emergency medical care—if you
+                        experience a medical emergency, contact local emergency services
+                        (999) or visit the nearest hospital immediately.
+                    </p>
+                </div>
+
+                <div className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-border/70 pt-6 text-xs text-muted-foreground sm:flex-row">
                     <p>&copy; 2026 CareSync. All rights reserved.</p>
                     <div className="flex flex-wrap items-center gap-5">
+                        <Link
+                            href="/about"
+                            className="transition-colors hover:text-foreground"
+                        >
+                            About Us
+                        </Link>
                         <Link
                             href="/privacy"
                             className="transition-colors hover:text-foreground"

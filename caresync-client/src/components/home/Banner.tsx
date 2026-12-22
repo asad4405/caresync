@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import {
     Search,
@@ -8,9 +9,11 @@ import {
     Stethoscope,
     MapPin,
     ArrowRight,
-    Star,
 } from "lucide-react";
 
+import BannerTopSpecialists, {
+    BannerTopSpecialistsSkeleton,
+} from "@/components/home/BannerTopSpecialists";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
@@ -123,90 +126,9 @@ export default function Banner() {
                 </div>
 
                 <div className="lg:col-span-5">
-                    <div className="relative rounded-3xl border border-border bg-card p-6 shadow-sm">
-                        <div className="mb-5 flex items-center justify-between">
-                            <div>
-                                <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                                    Live Availability
-                                </p>
-                                <h2 className="mt-0.5 text-lg font-bold text-foreground">
-                                    Top Specialists Today
-                                </h2>
-                            </div>
-                            <Badge className="bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/15 dark:text-emerald-400">
-                                500+ Online
-                            </Badge>
-                        </div>
-
-                        <div className="space-y-3">
-                            {[
-                                {
-                                    name: "Dr. Mahfuz Rahman",
-                                    dept: "Cardiology",
-                                    time: "Today, 4:30 PM",
-                                    rating: "4.9",
-                                    initials: "MR",
-                                },
-                                {
-                                    name: "Dr. Nusrat Jahan",
-                                    dept: "Dermatology",
-                                    time: "Today, 6:00 PM",
-                                    rating: "4.8",
-                                    initials: "NJ",
-                                },
-                                {
-                                    name: "Dr. Tanvir Ahmed",
-                                    dept: "Pediatrics",
-                                    time: "Tomorrow, 10:00 AM",
-                                    rating: "4.9",
-                                    initials: "TA",
-                                },
-                            ].map((doc) => (
-                                <Link
-                                    key={doc.name}
-                                    href={`/doctors?specialty=${doc.dept.toLowerCase()}`}
-                                    className="flex items-center justify-between rounded-2xl border border-border/70 bg-background p-3.5 transition hover:border-teal-300 hover:bg-muted/50 dark:hover:border-teal-800"
-                                >
-                                    <div className="flex items-center gap-3">
-                                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-500/10 text-sm font-bold text-teal-700 dark:text-teal-300">
-                                            {doc.initials}
-                                        </div>
-                                        <div>
-                                            <p className="text-sm font-semibold text-foreground">
-                                                {doc.name}
-                                            </p>
-                                            <p className="text-xs text-muted-foreground">
-                                                {doc.dept} &middot; {doc.time}
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <div className="flex items-center gap-1 rounded-full bg-amber-500/10 px-2 py-0.5 text-xs font-semibold tabular-nums text-amber-700 dark:text-amber-400">
-                                        <Star className="h-3 w-3 fill-current" />
-                                        {doc.rating}
-                                    </div>
-                                </Link>
-                            ))}
-                        </div>
-
-                        <div className="mt-5 grid grid-cols-2 gap-3 border-t border-border pt-4">
-                            <div className="rounded-xl bg-muted/60 p-3">
-                                <p className="text-xl font-bold tabular-nums text-foreground">
-                                    10k+
-                                </p>
-                                <p className="text-xs text-muted-foreground">
-                                    Consultations Done
-                                </p>
-                            </div>
-                            <div className="rounded-xl bg-muted/60 p-3">
-                                <p className="text-xl font-bold tabular-nums text-foreground">
-                                    98.4%
-                                </p>
-                                <p className="text-xs text-muted-foreground">
-                                    Patient Satisfaction
-                                </p>
-                            </div>
-                        </div>
-                    </div>
+                    <Suspense fallback={<BannerTopSpecialistsSkeleton />}>
+                        <BannerTopSpecialists />
+                    </Suspense>
                 </div>
             </div>
         </section>
