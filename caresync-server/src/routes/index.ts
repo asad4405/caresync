@@ -1,6 +1,9 @@
 import { Router } from "express";
 import { getDb } from "../config/db.js";
+import { requireAuth } from "../middlewares/auth.js";
 import adminRoutes from "../modules/admin/admin.routes.js";
+import { operatorAnalyticsController } from "../modules/operator/operator.controller.js";
+import operatorRoutes from "../modules/operator/operator.routes.js";
 
 const router = Router();
 
@@ -21,5 +24,12 @@ router.get("/health", async (_req, res) => {
 });
 
 router.use("/admin", adminRoutes);
+router.use("/operator", operatorRoutes);
+
+router.get(
+    "/analytics/operator",
+    requireAuth(["Operator"]),
+    operatorAnalyticsController
+);
 
 export default router;
