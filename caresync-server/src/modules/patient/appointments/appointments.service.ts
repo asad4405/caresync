@@ -111,19 +111,54 @@ export async function createAppointment(input: CreateAppointmentInput) {
         (typeof patient?.email === "string" && patient.email.trim()) ||
         input.patientEmail?.trim() ||
         "";
+    const resolvedContactPhone =
+        input.contactPhone?.trim() ||
+        (typeof patient?.phone === "string" && patient.phone.trim()) ||
+        "";
+    const resolvedDepartment =
+        (typeof doctor.department === "string" && doctor.department.trim()) ||
+        "General Medicine";
+    const resolvedClinicName =
+        (typeof claimedSlot.clinicName === "string" &&
+            claimedSlot.clinicName.trim()) ||
+        (typeof doctor.clinicName === "string" && doctor.clinicName.trim()) ||
+        "CareSync Partner Clinic";
+    const resolvedLocation =
+        (typeof claimedSlot.location === "string" && claimedSlot.location.trim()) ||
+        (typeof doctor.location === "string" && doctor.location.trim()) ||
+        (typeof doctor.city === "string" && doctor.city.trim()) ||
+        "Dhaka";
+    const resolvedDoctorImage =
+        typeof doctor.image === "string" && doctor.image.trim()
+            ? doctor.image.trim()
+            : undefined;
+    const resolvedDoctorBmdcReg =
+        typeof doctor.bmdcReg === "string" && doctor.bmdcReg.trim()
+            ? doctor.bmdcReg.trim()
+            : undefined;
 
     const doc: PatientAppointmentDocument = {
         patientId: input.patientId,
         patientName: resolvedPatientName,
         patientEmail: resolvedPatientEmail,
+        contactPhone: resolvedContactPhone,
         doctorId: input.doctorId,
         doctorName:
             (typeof doctor.name === "string" && doctor.name.trim()) ||
             claimedSlot.doctorName ||
             "Specialist",
-        department:
-            (typeof doctor.department === "string" && doctor.department.trim()) ||
-            "General Medicine",
+        doctorEmail:
+            typeof doctor.email === "string" ? doctor.email.trim() : "",
+        ...(resolvedDoctorImage ? { doctorImage: resolvedDoctorImage } : {}),
+        doctorSpecialty:
+            (typeof doctor.specialty === "string" && doctor.specialty.trim()) ||
+            `Consultant ${resolvedDepartment}`,
+        ...(resolvedDoctorBmdcReg
+            ? { doctorBmdcReg: resolvedDoctorBmdcReg }
+            : {}),
+        department: resolvedDepartment,
+        clinicName: resolvedClinicName,
+        location: resolvedLocation,
         slotId: slotObjectId,
         date,
         startTime,
@@ -134,6 +169,7 @@ export async function createAppointment(input: CreateAppointmentInput) {
             Number.isFinite(resolvedFee) && resolvedFee >= 0 ? resolvedFee : 0,
         mode: resolvedMode,
         symptoms: input.symptoms?.trim() ?? "",
+        medicalHistory: input.medicalHistory?.trim() ?? "",
         attended: false,
         status: "Pending",
         paymentStatus: "Unpaid",

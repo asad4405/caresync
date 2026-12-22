@@ -8,6 +8,7 @@ export interface ConsultationSlotDoc {
     doctorId: string;
     doctorName: string;
     clinicName: string;
+    location?: string;
     date: string;
     startTime: string;
     endTime: string;
@@ -20,4 +21,8 @@ export interface ConsultationSlotDoc {
 
 export function getSlotsCollection(): Collection<ConsultationSlotDoc> {
     return getDb().collection<ConsultationSlotDoc>("slots");
+}
+
+export function getUsersCollection() {
+    return getDb().collection("user");
 }

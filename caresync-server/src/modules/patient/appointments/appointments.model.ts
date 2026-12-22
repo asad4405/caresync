@@ -21,7 +21,9 @@ export interface CreateAppointmentInput {
     endTime?: string;
     consultationFee?: number;
     mode?: SlotMode;
+    contactPhone?: string;
     symptoms?: string;
+    medicalHistory?: string;
 }
 
 export interface PatientAppointmentDocument {
@@ -29,9 +31,16 @@ export interface PatientAppointmentDocument {
     patientId: string;
     patientName: string;
     patientEmail: string;
+    contactPhone: string;
     doctorId: string;
     doctorName: string;
+    doctorEmail: string;
+    doctorImage?: string;
+    doctorSpecialty: string;
+    doctorBmdcReg?: string;
     department: string;
+    clinicName: string;
+    location: string;
     slotId: ObjectId;
     date: string;
     startTime: string;
@@ -41,6 +50,7 @@ export interface PatientAppointmentDocument {
     consultationFee: number;
     mode: SlotMode;
     symptoms: string;
+    medicalHistory: string;
     attended: boolean;
     status: AppointmentStatus;
     paymentStatus: "Paid" | "Unpaid";
@@ -53,6 +63,7 @@ export interface SlotDocument {
     doctorId: string;
     doctorName?: string;
     clinicName?: string;
+    location?: string;
     date: string;
     startTime: string;
     endTime: string;

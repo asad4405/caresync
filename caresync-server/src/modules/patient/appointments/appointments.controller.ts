@@ -28,7 +28,9 @@ export async function createAppointmentController(req: AuthRequest, res: Respons
             endTime?: unknown;
             consultationFee?: unknown;
             mode?: unknown;
+            contactPhone?: unknown;
             symptoms?: unknown;
+            medicalHistory?: unknown;
             patientName?: unknown;
             patientEmail?: unknown;
         };
@@ -44,6 +46,23 @@ export async function createAppointmentController(req: AuthRequest, res: Respons
             return res.status(400).json({
                 success: false,
                 message: "Invalid symptoms.",
+            });
+        }
+
+        if (body.contactPhone !== undefined && typeof body.contactPhone !== "string") {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid contactPhone.",
+            });
+        }
+
+        if (
+            body.medicalHistory !== undefined &&
+            typeof body.medicalHistory !== "string"
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid medicalHistory.",
             });
         }
 
@@ -73,7 +92,9 @@ export async function createAppointmentController(req: AuthRequest, res: Respons
                     ? body.consultationFee
                     : undefined,
             mode: body.mode as SlotMode | undefined,
+            contactPhone: body.contactPhone,
             symptoms: body.symptoms,
+            medicalHistory: body.medicalHistory,
         });
 
         return res.status(201).json({ success: true, data: created });

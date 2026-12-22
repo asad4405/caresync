@@ -1,6 +1,7 @@
 import { ObjectId } from "mongodb";
 import {
     getSlotsCollection,
+    getUsersCollection,
     type ConsultationSlotDoc,
     type SlotMode,
 } from "./slots.model.js";
@@ -52,11 +53,31 @@ export async function createOperatorSlot(input: {
         return { conflict: true as const };
     }
 
+    const doctor = ObjectId.isValid(input.doctorId)
+        ? await getUsersCollection().findOne(
+              { _id: new ObjectId(input.doctorId) },
+              { projection: { name: 1, clinicName: 1, location: 1, city: 1 } }
+          )
+        : null;
+
+    const resolvedDoctorName =
+        (typeof doctor?.name === "string" && doctor.name.trim()) ||
+        input.doctorName;
+    const resolvedClinicName =
+        input.clinicName?.trim() ||
+        (typeof doctor?.clinicName === "string" && doctor.clinicName.trim()) ||
+        "CareSync Partner Clinic";
+    const resolvedLocation =
+        (typeof doctor?.location === "string" && doctor.location.trim()) ||
+        (typeof doctor?.city === "string" && doctor.city.trim()) ||
+        undefined;
+
     const now = new Date();
     const doc: ConsultationSlotDoc = {
         doctorId: input.doctorId,
-        doctorName: input.doctorName,
-        clinicName: input.clinicName?.trim() || "CareSync Partner Clinic",
+        doctorName: resolvedDoctorName,
+        clinicName: resolvedClinicName,
+        ...(resolvedLocation ? { location: resolvedLocation } : {}),
         date: input.date,
         startTime: input.startTime,
         endTime: input.endTime,

@@ -57,6 +57,49 @@ async function verifyBearerToken(token: string): Promise<JWTPayload> {
     return payload;
 }
 
+async function decodeAuthUser(token: string): Promise<AuthUser | null> {
+    const payload = await verifyBearerToken(token);
+    const decoded = payload as JWTPayload & Partial<AuthUser>;
+
+    const validRoles: UserRole[] = ["Admin", "Operator", "Patient"];
+    if (
+        typeof decoded.id !== "string" ||
+        typeof decoded.email !== "string" ||
+        !decoded.role ||
+        !validRoles.includes(decoded.role)
+    ) {
+        return null;
+    }
+
+    return {
+        id: decoded.id,
+        email: decoded.email,
+        role: decoded.role,
+        status: decoded.status ?? "active",
+    };
+}
+
+export function optionalAuth() {
+    return async (req: AuthRequest, _res: Response, next: NextFunction) => {
+        try {
+            const authHeader = req.headers.authorization;
+            const token = authHeader?.startsWith("Bearer ")
+                ? authHeader.slice(7)
+                : undefined;
+
+            if (token) {
+                const user = await decodeAuthUser(token);
+                if (user && user.status === "active") {
+                    req.user = user;
+                }
+            }
+        } catch {
+            // Public routes continue without user when token is absent or invalid
+        }
+        next();
+    };
+}
+
 export function requireAuth(allowedRoles?: UserRole[]) {
     return async (req: AuthRequest, res: Response, next: NextFunction) => {
         try {
@@ -72,43 +115,29 @@ export function requireAuth(allowedRoles?: UserRole[]) {
                 });
             }
 
-            const payload = await verifyBearerToken(token);
-            const decoded = payload as JWTPayload & Partial<AuthUser>;
-
-            const validRoles: UserRole[] = ["Admin", "Operator", "Patient"];
-            if (
-                typeof decoded.id !== "string" ||
-                typeof decoded.email !== "string" ||
-                !decoded.role ||
-                !validRoles.includes(decoded.role)
-            ) {
+            const user = await decodeAuthUser(token);
+            if (!user) {
                 return res.status(401).json({
                     success: false,
                     message: "Invalid token payload.",
                 });
             }
 
-            if (decoded.status !== "active") {
+            if (user.status !== "active") {
                 return res.status(403).json({
                     success: false,
                     message: "Account is not active.",
                 });
             }
 
-            if (allowedRoles && !allowedRoles.includes(decoded.role)) {
+            if (allowedRoles && !allowedRoles.includes(user.role)) {
                 return res.status(403).json({
                     success: false,
                     message: "Forbidden: insufficient permissions.",
                 });
             }
 
-            req.user = {
-                id: decoded.id,
-                email: decoded.email,
-                role: decoded.role,
-                status: decoded.status,
-            };
-
+            req.user = user;
             next();
         } catch (error) {
             if (error instanceof Error && error.message === "JWT_SECRET_MISSING") {
