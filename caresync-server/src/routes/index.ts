@@ -4,8 +4,12 @@ import { requireAuth } from "../middlewares/auth.js";
 import adminRoutes from "../modules/admin/admin.routes.js";
 import { operatorAnalyticsController } from "../modules/operator/operator.controller.js";
 import operatorRoutes from "../modules/operator/operator.routes.js";
+import doctorsRoutes from "../modules/web/doctors/doctors.routes.js";
 
 const router = Router();
+
+// web
+router.use("/doctors", doctorsRoutes);
 
 router.get("/health", async (_req, res) => {
     try {
