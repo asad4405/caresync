@@ -13,7 +13,7 @@ export interface AuthUser {
     id: string;
     email: string;
     role: UserRole;
-    status?: "active" | "pending" | "suspended" | "rejected";
+    status: "active" | "pending" | "suspended" | "rejected";
 }
 
 export interface AuthRequest extends Request {
@@ -73,12 +73,13 @@ export function requireAuth(allowedRoles?: UserRole[]) {
             }
 
             const payload = await verifyBearerToken(token);
-            const decoded = payload as JWTPayload & AuthUser;
+            const decoded = payload as JWTPayload & Partial<AuthUser>;
 
             const validRoles: UserRole[] = ["Admin", "Operator", "Patient"];
             if (
                 typeof decoded.id !== "string" ||
                 typeof decoded.email !== "string" ||
+                !decoded.role ||
                 !validRoles.includes(decoded.role)
             ) {
                 return res.status(401).json({
@@ -87,7 +88,7 @@ export function requireAuth(allowedRoles?: UserRole[]) {
                 });
             }
 
-            if (decoded.status && decoded.status !== "active") {
+            if (decoded.status !== "active") {
                 return res.status(403).json({
                     success: false,
                     message: "Account is not active.",
