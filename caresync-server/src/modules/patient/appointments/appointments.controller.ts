@@ -7,6 +7,7 @@ import {
     cancelPatientAppointment,
     createAppointment,
     listPatientAppointments,
+    reviewPatientAppointment,
 } from "./appointments.service.js";
 
 function getRouteParam(param: string | string[] | undefined): string {
@@ -148,5 +149,49 @@ export async function cancelAppointmentController(req: AuthRequest, res: Respons
         return res
             .status(500)
             .json({ success: false, message: "Failed to cancel appointment." });
+    }
+}
+
+export async function reviewAppointmentController(req: AuthRequest, res: Response) {
+    try {
+        const patientId = req.user?.id;
+        if (!patientId) {
+            return res.status(401).json({ success: false, message: "Unauthorized." });
+        }
+
+        const id = getRouteParam(req.params.id);
+        const body = (req.body ?? {}) as { rating?: unknown; comment?: unknown };
+        const rating = Number(body.rating);
+        const comment = typeof body.comment === "string" ? body.comment : "";
+
+        if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+            return res.status(400).json({
+                success: false,
+                message: "Rating must be a whole number between 1 and 5.",
+            });
+        }
+
+        if (comment.trim().length < 3) {
+            return res.status(400).json({
+                success: false,
+                message: "Please write at least 3 characters in your review.",
+            });
+        }
+
+        const result = await reviewPatientAppointment(id, patientId, {
+            rating,
+            comment,
+        });
+
+        return res.status(result.status).json({
+            success: result.ok,
+            message: result.message,
+            ...(result.ok ? { data: result.data } : {}),
+        });
+    } catch (error) {
+        console.error("reviewAppointmentController error:", error);
+        return res
+            .status(500)
+            .json({ success: false, message: "Failed to submit review." });
     }
 }

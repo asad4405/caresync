@@ -1,6 +1,7 @@
 import { ObjectId } from "mongodb";
 import {
     getAppointmentsCollection,
+    getReviewsCollection,
     getSlotsCollection,
     getUsersCollection,
     type CreateAppointmentInput,
@@ -245,4 +246,78 @@ export async function cancelPatientAppointment(appointmentId: string, patientId:
     }
 
     return { ok: true, status: 200, message: "Appointment cancelled." };
+}
+
+export async function reviewPatientAppointment(
+    appointmentId: string,
+    patientId: string,
+    input: { rating: number; comment: string }
+) {
+    if (!ObjectId.isValid(appointmentId)) {
+        return { ok: false as const, status: 400, message: "Invalid appointment ID." };
+    }
+
+    const appointments = getAppointmentsCollection();
+    const existing = await appointments.findOne({
+        _id: new ObjectId(appointmentId),
+        patientId,
+    });
+
+    if (!existing) {
+        return { ok: false as const, status: 404, message: "Appointment not found." };
+    }
+
+    if (existing.status !== "Completed") {
+        return {
+            ok: false as const,
+            status: 400,
+            message: "You can only review completed consultations.",
+        };
+    }
+
+    const now = new Date();
+    const cleanComment = input.comment.trim();
+
+    await Promise.all([
+        appointments.updateOne(
+            { _id: existing._id, patientId },
+            {
+                $set: {
+                    rating: input.rating,
+                    reviewComment: cleanComment,
+                    reviewedAt: now,
+                    updatedAt: now,
+                },
+            }
+        ),
+        getReviewsCollection().updateOne(
+            { appointmentId },
+            {
+                $set: {
+                    appointmentId,
+                    doctorId: existing.doctorId,
+                    patientId,
+                    patientName: existing.patientName || "Verified Patient",
+                    rating: input.rating,
+                    comment: cleanComment,
+                    updatedAt: now,
+                },
+                $setOnInsert: {
+                    createdAt: now,
+                },
+            },
+            { upsert: true }
+        ),
+    ]);
+
+    return {
+        ok: true as const,
+        status: 200,
+        message: "Thank you for your review!",
+        data: {
+            appointmentId,
+            rating: input.rating,
+            reviewComment: cleanComment,
+        },
+    };
 }

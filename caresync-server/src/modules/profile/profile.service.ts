@@ -89,6 +89,9 @@ export async function updateUserProfile(
         if (typeof payload.bmdcReg === "string") {
             updateDoc.bmdcReg = payload.bmdcReg.trim();
         }
+        if (typeof payload.licenseDocumentUrl === "string") {
+            updateDoc.licenseDocumentUrl = payload.licenseDocumentUrl.trim();
+        }
         if (Array.isArray(payload.qualifications)) {
             updateDoc.qualifications = payload.qualifications;
         }

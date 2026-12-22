@@ -54,6 +54,9 @@ export interface PatientAppointmentDocument {
     attended: boolean;
     status: AppointmentStatus;
     paymentStatus: "Paid" | "Unpaid";
+    rating?: number;
+    reviewComment?: string;
+    reviewedAt?: Date;
     createdAt: Date;
     updatedAt: Date;
 }
@@ -81,3 +84,5 @@ export const getSlotsCollection = (): Collection<SlotDocument> =>
     getDb().collection<SlotDocument>("slots");
 
 export const getUsersCollection = () => getDb().collection("user");
+
+export const getReviewsCollection = () => getDb().collection("reviews");

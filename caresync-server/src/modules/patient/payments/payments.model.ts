@@ -9,8 +9,11 @@ export interface PaymentTransactionDocument {
     patientId: string;
     operatorId: string;
     doctorName?: string;
+    doctorBmdcReg?: string;
+    clinicName?: string;
     patientName?: string;
     department?: string;
+    mode?: string;
     date?: string;
     timeRange?: string;
     amount: number;

@@ -8,10 +8,20 @@ export interface AdminUserDocument {
     _id?: ObjectId;
     name?: string;
     email: string;
+    image?: string;
     role: UserRole;
     status: OperatorStatus;
     isVerified?: boolean;
     department?: string;
+    specialty?: string;
+    clinicName?: string;
+    location?: string;
+    consultationFee?: number;
+    experienceYears?: number;
+    bmdcReg?: string;
+    licenseDocumentUrl?: string;
+    qualifications?: string[];
+    bio?: string;
     createdAt: Date;
     updatedAt: Date;
 }

@@ -25,6 +25,7 @@ export interface ProfileDocument {
     consultationFee?: number;
     experienceYears?: number;
     bmdcReg?: string;
+    licenseDocumentUrl?: string;
     qualifications?: string[];
     languages?: string[];
     createdAt?: Date;
@@ -47,6 +48,7 @@ export interface UpdateProfilePayload {
     consultationFee?: number;
     experienceYears?: number;
     bmdcReg?: string;
+    licenseDocumentUrl?: string;
     qualifications?: string[];
     languages?: string[];
 }

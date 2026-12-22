@@ -85,6 +85,19 @@ export async function updateMyProfileController(req: AuthRequest, res: Response)
             payload.image = body.image;
         }
 
+        if (body.licenseDocumentUrl !== undefined) {
+            if (
+                typeof body.licenseDocumentUrl !== "string" ||
+                !isValidHttpUrl(body.licenseDocumentUrl.trim())
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "licenseDocumentUrl must be a valid http(s) URL.",
+                });
+            }
+            payload.licenseDocumentUrl = body.licenseDocumentUrl;
+        }
+
         const stringFields = [
             "phone",
             "location",

@@ -165,11 +165,23 @@ export async function createStripeCheckoutSession(input: {
                 $set: {
                     operatorId: String(appointment.doctorId ?? ""),
                     doctorName,
+                    doctorBmdcReg:
+                        typeof appointment.doctorBmdcReg === "string"
+                            ? appointment.doctorBmdcReg
+                            : undefined,
+                    clinicName:
+                        typeof appointment.clinicName === "string"
+                            ? appointment.clinicName
+                            : undefined,
                     patientName:
                         typeof appointment.patientName === "string"
                             ? appointment.patientName
                             : undefined,
                     department,
+                    mode:
+                        typeof appointment.mode === "string"
+                            ? appointment.mode
+                            : undefined,
                     date: String(appointment.date ?? ""),
                     timeRange,
                     amount,
@@ -325,6 +337,14 @@ export async function verifyStripeCheckoutSession(input: {
                     typeof appointment.doctorName === "string"
                         ? appointment.doctorName
                         : undefined,
+                doctorBmdcReg:
+                    typeof appointment.doctorBmdcReg === "string"
+                        ? appointment.doctorBmdcReg
+                        : undefined,
+                clinicName:
+                    typeof appointment.clinicName === "string"
+                        ? appointment.clinicName
+                        : undefined,
                 patientName:
                     typeof appointment.patientName === "string"
                         ? appointment.patientName
@@ -332,6 +352,10 @@ export async function verifyStripeCheckoutSession(input: {
                 department:
                     typeof appointment.department === "string"
                         ? appointment.department
+                        : undefined,
+                mode:
+                    typeof appointment.mode === "string"
+                        ? appointment.mode
                         : undefined,
                 date: String(appointment.date ?? ""),
                 timeRange:
@@ -402,8 +426,54 @@ export async function markStripePaymentFailed(input: {
 }
 
 export async function listPatientPayments(patientId: string) {
-    return getTransactionsCollection()
+    const txs = await getTransactionsCollection()
         .find({ patientId })
         .sort({ createdAt: -1 })
         .toArray();
+
+    const appointmentIds = txs
+        .map((tx) => tx.appointmentId)
+        .filter((id): id is string => typeof id === "string" && ObjectId.isValid(id))
+        .map((id) => new ObjectId(id));
+
+    if (appointmentIds.length === 0) return txs;
+
+    const appts = await getAppointmentsCollection()
+        .find(
+            { _id: { $in: appointmentIds } },
+            {
+                projection: {
+                    doctorBmdcReg: 1,
+                    clinicName: 1,
+                    mode: 1,
+                    patientName: 1,
+                },
+            }
+        )
+        .toArray();
+
+    const apptMap = new Map(appts.map((a) => [a._id.toString(), a]));
+
+    return txs.map((tx) => {
+        const appt = apptMap.get(tx.appointmentId);
+        return {
+            ...tx,
+            doctorBmdcReg:
+                tx.doctorBmdcReg ||
+                (typeof appt?.doctorBmdcReg === "string"
+                    ? appt.doctorBmdcReg
+                    : undefined),
+            clinicName:
+                tx.clinicName ||
+                (typeof appt?.clinicName === "string" ? appt.clinicName : undefined),
+            mode:
+                tx.mode ||
+                (typeof appt?.mode === "string" ? appt.mode : undefined),
+            patientName:
+                tx.patientName ||
+                (typeof appt?.patientName === "string"
+                    ? appt.patientName
+                    : undefined),
+        };
+    });
 }
