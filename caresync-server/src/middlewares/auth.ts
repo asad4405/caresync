@@ -24,10 +24,11 @@ let cachedJwksUrl: string | undefined;
 let cachedJwksResolver: RemoteJWKSet | undefined;
 
 function getJwksResolver(): RemoteJWKSet {
-    const baseUrl = (process.env.BETTER_AUTH_URL ?? "http://localhost:3000").replace(
-        /\/+$/,
-        ""
-    );
+    const baseUrl = (
+        process.env.BETTER_AUTH_URL ??
+        process.env.CLIENT_URL ??
+        "http://localhost:3000"
+    ).replace(/\/+$/, "");
     const jwksUrl =
         process.env.BETTER_AUTH_JWKS_URL ?? `${baseUrl}/api/auth/jwks`;
 
