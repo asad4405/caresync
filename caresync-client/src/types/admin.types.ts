@@ -31,9 +31,12 @@ export interface TransactionItem {
     createdAt: string;
 }
 
+
 export interface GlobalAnalytics {
-    totalRevenue: number;
-    totalUsers: number;
-    activeAppointments: number;
-    topSpecialties: Array<{ department: string; bookings: number }>;
+    totalRevenue?: number;
+    totalUsers?: number;
+    activeAppointments?: number;
+    totalOperators?: number;
+    pendingOperators?: number;
+    completedTransactions?: number;
 }
