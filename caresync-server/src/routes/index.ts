@@ -5,6 +5,7 @@ import adminRoutes from "../modules/admin/admin.routes.js";
 import { operatorAnalyticsController } from "../modules/operator/analytics/analytics.controller.js";
 import operatorRoutes from "../modules/operator/operator.routes.js";
 import patientAppointmentsRoutes from "../modules/patient/appointments/appointments.routes.js";
+import profileRoutes from "../modules/profile/profile.routes.js";
 import doctorsRoutes from "../modules/web/doctors/doctors.routes.js";
 
 const router = Router();
@@ -39,6 +40,9 @@ router.get(
     requireAuth(["Operator"]),
     operatorAnalyticsController
 );
+
+// profile (shared: Admin, Operator, Patient)
+router.use("/profile", profileRoutes);
 
 // admin
 router.use("/admin", adminRoutes);
