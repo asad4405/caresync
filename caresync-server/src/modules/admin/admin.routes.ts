@@ -1,15 +1,17 @@
 import { Router } from "express";
 import { requireAuth } from "../../middlewares/auth.js";
-import * as adminController from "./admin.controller.js";
+import analyticsRoutes from "./analytics/analytics.routes.js";
+import operatorsRoutes from "./operators/operators.routes.js";
+import transactionsRoutes from "./transactions/transactions.routes.js";
+import usersRoutes from "./users/users.routes.js";
 
 const router = Router();
 
 router.use(requireAuth(["Admin"]));
 
-router.get("/operators", adminController.listOperators);
-router.patch("/operators/:id/verify", adminController.verifyOperator);
-router.patch("/users/:id/role", adminController.changeUserRole);
-router.get("/transactions", adminController.listTransactions);
-router.get("/analytics", adminController.globalAnalytics);
+router.use("/operators", operatorsRoutes);
+router.use("/users", usersRoutes);
+router.use("/transactions", transactionsRoutes);
+router.use("/analytics", analyticsRoutes);
 
 export default router;

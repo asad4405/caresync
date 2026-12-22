@@ -2,7 +2,7 @@ import { Router } from "express";
 import { getDb } from "../config/db.js";
 import { requireAuth } from "../middlewares/auth.js";
 import adminRoutes from "../modules/admin/admin.routes.js";
-import { operatorAnalyticsController } from "../modules/operator/operator.controller.js";
+import { operatorAnalyticsController } from "../modules/operator/analytics/analytics.controller.js";
 import operatorRoutes from "../modules/operator/operator.routes.js";
 import doctorsRoutes from "../modules/web/doctors/doctors.routes.js";
 
