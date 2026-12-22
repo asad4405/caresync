@@ -2,7 +2,7 @@ import Link from "next/link";
 import TransactionAuditTable from "@/components/dashboard/admin/TransactionAuditTable";
 import { getTransactionsAction } from "@/lib/actions/admin/admin.actions";
 
-const TX_FILTERS = ["all", "completed", "pending", "failed", "refunded"];
+const TX_FILTERS = ["all", "paid", "pending", "failed", "refunded"];
 
 interface TransactionsPageProps {
     searchParams: Promise<{ status?: string; limit?: string }>;

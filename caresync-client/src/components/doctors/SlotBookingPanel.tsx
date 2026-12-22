@@ -58,6 +58,10 @@ export default function SlotBookingPanel({
             }
 
             toast.success(res.message);
+            if (res.checkoutUrl) {
+                window.location.assign(res.checkoutUrl);
+                return;
+            }
             if (res.redirectTo) {
                 router.push(res.redirectTo);
             }
@@ -219,12 +223,12 @@ export default function SlotBookingPanel({
                     {isPending ? (
                         <>
                             <Loader2 className="h-4 w-4 animate-spin" />
-                            Securing Slot...
+                            Securing Slot &amp; Opening Stripe...
                         </>
                     ) : firstAvailableIndex !== -1 ? (
                         <>
                             <CalendarCheck2 className="h-4 w-4" />
-                            Confirm Consultation Booking
+                            Book &amp; Pay with Stripe
                         </>
                     ) : (
                         "No Slots Available"

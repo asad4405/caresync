@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Building2, Calendar, Clock, MapPin, Stethoscope, Video } from "lucide-react";
 import CancelAppointmentButton from "@/components/dashboard/patient/CancelAppointmentButton";
+import PayNowButton from "@/components/dashboard/patient/PayNowButton";
 import {
     getMyAppointmentsAction,
     type PatientAppointmentStatus,
@@ -169,9 +170,21 @@ export default async function PatientAppointmentsPage({
                                         <p className="text-base font-bold text-teal-700 dark:text-teal-400">
                                             ৳{fee.toLocaleString()}
                                         </p>
-                                        {appt.status === "Pending" && (
-                                            <CancelAppointmentButton appointmentId={appt._id} />
-                                        )}
+                                        <div className="flex flex-wrap justify-end gap-2">
+                                            {appt.status === "Pending" &&
+                                                appt.paymentStatus === "Unpaid" &&
+                                                fee > 0 && (
+                                                    <PayNowButton
+                                                        appointmentId={appt._id}
+                                                        amount={fee}
+                                                    />
+                                                )}
+                                            {appt.status === "Pending" && (
+                                                <CancelAppointmentButton
+                                                    appointmentId={appt._id}
+                                                />
+                                            )}
+                                        </div>
                                     </div>
                                 </div>
                             </article>

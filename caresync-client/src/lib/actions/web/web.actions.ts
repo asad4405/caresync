@@ -242,6 +242,7 @@ export async function toggleSavedDoctorAction(
 export interface SubmitAppointmentResult {
     success: boolean;
     requiresAuth?: boolean;
+    checkoutUrl?: string;
     redirectTo?: string;
     message: string;
 }
@@ -336,11 +337,41 @@ export async function submitAppointmentFormAction(
 
         const createdId = data?.data?._id ?? "";
         revalidatePath(`/doctors/${doctorId}`);
+        revalidatePath("/dashboard/patient");
         revalidatePath("/dashboard/patient/appointments");
+
+        let checkoutUrl: string | undefined;
+        let checkoutErrorMessage: string | undefined;
+
+        if (createdId) {
+            try {
+                const checkoutRes = await fetchWithAuth(`${BASE_URL}/payments/checkout`, {
+                    method: "POST",
+                    cache: "no-store",
+                    body: JSON.stringify({ appointmentId: createdId }),
+                });
+                const checkoutJson = await parseJsonSafe<{
+                    message?: string;
+                    data?: { url?: string };
+                }>(checkoutRes);
+                if (checkoutRes.ok && checkoutJson?.data?.url) {
+                    checkoutUrl = checkoutJson.data.url;
+                } else {
+                    checkoutErrorMessage = checkoutJson?.message;
+                }
+            } catch {
+                // Fall back to appointments page where user can click Pay Now
+            }
+        }
 
         return {
             success: true,
-            message: "Consultation slot booked successfully!",
+            checkoutUrl,
+            message: checkoutUrl
+                ? "Slot reserved! Redirecting to Stripe checkout..."
+                : checkoutErrorMessage
+                    ? `Slot booked! (${checkoutErrorMessage})`
+                    : "Consultation slot booked successfully!",
             redirectTo: createdId
                 ? `/dashboard/patient/appointments?booked=${encodeURIComponent(createdId)}`
                 : "/dashboard/patient/appointments?booked=1",
