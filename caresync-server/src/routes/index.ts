@@ -2,6 +2,7 @@ import { Router } from "express";
 import { getDb } from "../config/db.js";
 import { requireAuth } from "../middlewares/auth.js";
 import adminRoutes from "../modules/admin/admin.routes.js";
+import aiRoutes from "../modules/ai/ai.routes.js";
 import { operatorAnalyticsController } from "../modules/operator/analytics/analytics.controller.js";
 import operatorRoutes from "../modules/operator/operator.routes.js";
 import patientAppointmentsRoutes from "../modules/patient/appointments/appointments.routes.js";
@@ -30,6 +31,9 @@ router.get("/health", async (_req, res) => {
 
 // web
 router.use("/doctors", doctorsRoutes);
+
+// ai assistant
+router.use("/ai", aiRoutes);
 
 // patient
 router.use("/appointments", patientAppointmentsRoutes);
