@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
 import { fetchWithAuth } from "@/lib/fetchWithAuth";
 
 const API_BASE = (
@@ -89,7 +90,8 @@ export async function getMyProfileAction() {
             success: true,
             data: json.data,
         };
-    } catch {
+    } catch (error) {
+        unstable_rethrow(error);
         return {
             success: false,
             message: "Network error loading profile.",
@@ -132,7 +134,8 @@ export async function updateMyProfileAction(payload: UpdateProfileInput) {
             message: json.message ?? "Profile updated successfully.",
             data: json.data,
         };
-    } catch {
+    } catch (error) {
+        unstable_rethrow(error);
         return {
             success: false,
             message: "Network error updating profile.",

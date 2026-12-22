@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import TransactionAuditTable from "@/components/dashboard/admin/TransactionAuditTable";
 import { getTransactionsAction } from "@/lib/actions/admin/admin.actions";
@@ -8,7 +9,7 @@ interface TransactionsPageProps {
     searchParams: Promise<{ status?: string; limit?: string }>;
 }
 
-export default async function AdminTransactionsPage({
+async function AdminTransactionsContent({
     searchParams,
 }: TransactionsPageProps) {
     const { status, limit } = await searchParams;
@@ -22,7 +23,7 @@ export default async function AdminTransactionsPage({
     const activeStatus = status ?? "all";
 
     return (
-        <div className="space-y-6 p-6">
+        <>
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h1 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-100">
@@ -62,6 +63,22 @@ export default async function AdminTransactionsPage({
                 transactions={txRes.data}
                 statusFilter={activeStatus}
             />
+        </>
+    );
+}
+
+export default function AdminTransactionsPage({
+    searchParams,
+}: TransactionsPageProps) {
+    return (
+        <div className="space-y-6 p-6">
+            <Suspense
+                fallback={
+                    <div className="h-64 animate-pulse rounded-2xl border border-border bg-card" />
+                }
+            >
+                <AdminTransactionsContent searchParams={searchParams} />
+            </Suspense>
         </div>
     );
 }

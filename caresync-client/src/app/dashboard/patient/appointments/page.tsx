@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { Building2, Calendar, Clock, MapPin, Stethoscope, Video } from "lucide-react";
 import CancelAppointmentButton from "@/components/dashboard/patient/CancelAppointmentButton";
@@ -25,31 +26,14 @@ const STATUS_BADGE: Record<PatientAppointmentStatus, string> = {
         "bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300",
 };
 
-export default async function PatientAppointmentsPage({
+async function PatientAppointmentsContent({
     searchParams,
 }: PatientAppointmentsPageProps) {
     const { booked } = await searchParams;
     const { success, message, data: appointments } = await getMyAppointmentsAction();
 
     return (
-        <div className="space-y-6 p-2 md:p-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <h1 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-100">
-                        My Appointments
-                    </h1>
-                    <p className="text-sm text-neutral-500 dark:text-neutral-400">
-                        Track upcoming consultations, status updates, and digital prescriptions.
-                    </p>
-                </div>
-                <Link
-                    href="/doctors"
-                    className="rounded-xl bg-teal-600 px-4 py-2 text-xs font-medium text-white hover:bg-teal-700"
-                >
-                    Book New Consultation
-                </Link>
-            </div>
-
+        <>
             {booked && (
                 <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">
                     Consultation slot booked successfully! Complete payment or track status below.
@@ -205,6 +189,39 @@ export default async function PatientAppointmentsPage({
                     })}
                 </div>
             )}
+        </>
+    );
+}
+
+export default function PatientAppointmentsPage({
+    searchParams,
+}: PatientAppointmentsPageProps) {
+    return (
+        <div className="space-y-6 p-2 md:p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h1 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-100">
+                        My Appointments
+                    </h1>
+                    <p className="text-sm text-neutral-500 dark:text-neutral-400">
+                        Track upcoming consultations, status updates, and digital prescriptions.
+                    </p>
+                </div>
+                <Link
+                    href="/doctors"
+                    className="rounded-xl bg-teal-600 px-4 py-2 text-xs font-medium text-white hover:bg-teal-700"
+                >
+                    Book New Consultation
+                </Link>
+            </div>
+
+            <Suspense
+                fallback={
+                    <div className="h-64 animate-pulse rounded-2xl border border-border bg-card" />
+                }
+            >
+                <PatientAppointmentsContent searchParams={searchParams} />
+            </Suspense>
         </div>
     );
 }

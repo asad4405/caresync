@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import { unstable_rethrow } from "next/navigation";
 import { auth } from "./auth";
 
 export const getTokenFromServer = async (): Promise<string | null> => {
@@ -6,8 +7,6 @@ export const getTokenFromServer = async (): Promise<string | null> => {
         const tokenData = await auth.api.getToken({
             headers: await headers(),
         });
-
-        console.log("Raw tokenData:", tokenData);
 
         if (!tokenData) return null;
 
@@ -18,6 +17,7 @@ export const getTokenFromServer = async (): Promise<string | null> => {
             ? token.trim()
             : null;
     } catch (err) {
+        unstable_rethrow(err);
         console.error("getTokenFromServer error:", err);
         return null;
     }

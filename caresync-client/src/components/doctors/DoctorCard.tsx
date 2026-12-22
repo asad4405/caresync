@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Building2, MapPin, ShieldCheck, Star } from "lucide-react";
 import SaveDoctorButton from "@/components/doctors/SaveDoctorButton";
@@ -12,10 +13,13 @@ export default function DoctorCard({ doctor }: DoctorCardProps) {
         <article className="overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-sm transition hover:shadow-md dark:border-neutral-800 dark:bg-neutral-900">
             <div className="relative h-48 w-full bg-neutral-100 dark:bg-neutral-800">
                 {doctor.image ? (
-                    <img
+                    <Image
                         src={doctor.image}
                         alt={doctor.name}
-                        className="h-full w-full object-cover object-top"
+                        fill
+                        sizes="(max-width: 768px) 100vw, 33vw"
+                        unoptimized
+                        className="object-cover object-top"
                     />
                 ) : (
                     <div className="flex h-full w-full items-center justify-center text-sm font-medium text-neutral-400">

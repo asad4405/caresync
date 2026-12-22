@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
 import { fetchWithAuth } from "@/lib/fetchWithAuth";
 
 const BASE_URL = (
@@ -112,7 +113,8 @@ export async function getDoctorsAction(
                 meta: { total: 0, page: 1, limit: 9, totalPages: 1 },
             }
         );
-    } catch {
+    } catch (error) {
+        unstable_rethrow(error);
         return {
             success: false,
             data: [],
@@ -132,7 +134,8 @@ export async function getDoctorByIdAction(
 
         if (!res.ok) return null;
         return await parseJsonSafe<DoctorDetailResult>(res);
-    } catch {
+    } catch (error) {
+        unstable_rethrow(error);
         return null;
     }
 }
@@ -166,7 +169,8 @@ export async function getSavedDoctorsAction(): Promise<{
             success: true,
             data: json?.data ?? [],
         };
-    } catch {
+    } catch (error) {
+        unstable_rethrow(error);
         return {
             success: false,
             message: "Network error loading saved specialists.",
@@ -231,7 +235,8 @@ export async function toggleSavedDoctorAction(
                     ? "Specialist saved to wishlist."
                     : "Specialist removed from saved list."),
         };
-    } catch {
+    } catch (error) {
+        unstable_rethrow(error);
         return {
             success: false,
             message: "Network error while updating wishlist.",
@@ -376,7 +381,8 @@ export async function submitAppointmentFormAction(
                 ? `/dashboard/patient/appointments?booked=${encodeURIComponent(createdId)}`
                 : "/dashboard/patient/appointments?booked=1",
         };
-    } catch {
+    } catch (error) {
+        unstable_rethrow(error);
         return {
             success: false,
             message: "Network error while securing slot.",

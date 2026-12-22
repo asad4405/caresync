@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
 import { fetchWithAuth } from "@/lib/fetchWithAuth";
 import type {
     AppointmentStatus,
@@ -42,7 +43,8 @@ export async function getOperatorSlotsAction() {
             success: true,
             data: (json?.data ?? []) as ConsultationSlot[],
         };
-    } catch {
+    } catch (error) {
+        unstable_rethrow(error);
         return {
             success: false,
             message: "Network error loading slots.",
@@ -76,7 +78,8 @@ export async function createOperatorSlotAction(payload: {
         }
         revalidatePath("/dashboard/operator");
         return { success: true, data: json?.data as ConsultationSlot };
-    } catch {
+    } catch (error) {
+        unstable_rethrow(error);
         return { success: false, message: "Network error creating slot." };
     }
 }
@@ -109,7 +112,8 @@ export async function updateOperatorSlotAction(
         }
         revalidatePath("/dashboard/operator");
         return { success: true, data: json?.data as ConsultationSlot };
-    } catch {
+    } catch (error) {
+        unstable_rethrow(error);
         return { success: false, message: "Network error updating slot." };
     }
 }
@@ -130,7 +134,8 @@ export async function deleteOperatorSlotAction(slotId: string) {
         }
         revalidatePath("/dashboard/operator");
         return { success: true };
-    } catch {
+    } catch (error) {
+        unstable_rethrow(error);
         return { success: false, message: "Network error deleting slot." };
     }
 }
@@ -163,7 +168,8 @@ export async function getOperatorAppointmentsAction(filters?: {
             success: true,
             data: (json?.data ?? []) as OperatorAppointment[],
         };
-    } catch {
+    } catch (error) {
+        unstable_rethrow(error);
         return {
             success: false,
             message: "Network error loading queue.",
@@ -200,7 +206,8 @@ export async function updateOperatorAppointmentAction(
         }
         revalidatePath("/dashboard/operator");
         return { success: true, data: json?.data as OperatorAppointment };
-    } catch {
+    } catch (error) {
+        unstable_rethrow(error);
         return {
             success: false,
             message: "Network error updating appointment.",
@@ -239,7 +246,8 @@ export async function getOperatorAnalyticsAction() {
             success: true,
             data: (json?.data ?? fallback) as OperatorAnalyticsData,
         };
-    } catch {
+    } catch (error) {
+        unstable_rethrow(error);
         return {
             success: false,
             message: "Network error loading analytics.",

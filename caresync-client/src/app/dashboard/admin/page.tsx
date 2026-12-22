@@ -22,7 +22,7 @@ interface AdminDashboardPageProps {
     searchParams: Promise<{ status?: string }>;
 }
 
-export default async function AdminDashboardPage({
+async function AdminDashboardContent({
     searchParams,
 }: AdminDashboardPageProps) {
     const { status } = await searchParams;
@@ -38,16 +38,7 @@ export default async function AdminDashboardPage({
     ]);
 
     return (
-        <div className="space-y-8 p-6">
-            <div>
-                <h1 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-100">
-                    Admin Dashboard
-                </h1>
-                <p className="text-sm text-neutral-500 dark:text-neutral-400">
-                    Manage operators, roles, transactions, and platform analytics.
-                </p>
-            </div>
-
+        <>
             <AdminStatsGrid analytics={analyticsRes.data} />
 
             <section className="space-y-4">
@@ -63,9 +54,7 @@ export default async function AdminDashboardPage({
                             Verification Queue
                         </Link>
                     </div>
-                    <Suspense fallback={null}>
-                        <OperatorFilterBar />
-                    </Suspense>
+                    <OperatorFilterBar />
                 </div>
                 <OperatorsTable operators={operatorsRes.data} />
             </section>
@@ -84,6 +73,34 @@ export default async function AdminDashboardPage({
                 </div>
                 <TransactionsTable transactions={txRes.data} />
             </section>
+        </>
+    );
+}
+
+export default function AdminDashboardPage({
+    searchParams,
+}: AdminDashboardPageProps) {
+    return (
+        <div className="space-y-8 p-6">
+            <div>
+                <h1 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-100">
+                    Admin Dashboard
+                </h1>
+                <p className="text-sm text-neutral-500 dark:text-neutral-400">
+                    Manage operators, roles, transactions, and platform analytics.
+                </p>
+            </div>
+
+            <Suspense
+                fallback={
+                    <div className="space-y-6">
+                        <div className="h-32 animate-pulse rounded-2xl border border-border bg-card" />
+                        <div className="h-64 animate-pulse rounded-2xl border border-border bg-card" />
+                    </div>
+                }
+            >
+                <AdminDashboardContent searchParams={searchParams} />
+            </Suspense>
         </div>
     );
 }

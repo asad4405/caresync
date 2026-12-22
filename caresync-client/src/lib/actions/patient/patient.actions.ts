@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
 import { fetchWithAuth } from "@/lib/fetchWithAuth";
 
 const API_BASE = (
@@ -71,7 +72,8 @@ export async function getMyAppointmentsAction() {
             success: true,
             data: json?.data ?? [],
         };
-    } catch {
+    } catch (error) {
+        unstable_rethrow(error);
         return {
             success: false,
             message: "Network error loading appointments.",
@@ -107,7 +109,8 @@ export async function cancelMyAppointmentAction(appointmentId: string) {
             success: true,
             message: json?.message ?? "Appointment cancelled.",
         };
-    } catch {
+    } catch (error) {
+        unstable_rethrow(error);
         return {
             success: false,
             message: "Network error cancelling appointment.",
@@ -146,7 +149,8 @@ export async function reviewMyAppointmentAction(
             success: true,
             message: json?.message ?? "Thank you for your review!",
         };
-    } catch {
+    } catch (error) {
+        unstable_rethrow(error);
         return {
             success: false,
             message: "Network error submitting review.",

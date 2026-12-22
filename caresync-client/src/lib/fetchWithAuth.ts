@@ -3,7 +3,7 @@ import { getTokenFromServer } from "@/lib/jwtTokenFromServer";
 export async function getAuthHeaders(
     customHeaders?: HeadersInit
 ): Promise<HeadersInit> {
-    const token = await getTokenFromServer().catch(() => null);
+    const token = await getTokenFromServer();
     const headers = new Headers(customHeaders);
 
     if (!headers.has("Content-Type")) {
@@ -21,7 +21,7 @@ export async function fetchWithAuth(
     url: string,
     init?: RequestInit
 ): Promise<Response> {
-    const token = await getTokenFromServer().catch(() => null);
+    const token = await getTokenFromServer();
     const headers = new Headers(init?.headers);
 
     if (!headers.has("Content-Type") && !(init?.body instanceof FormData)) {

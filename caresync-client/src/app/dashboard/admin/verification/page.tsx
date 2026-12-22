@@ -15,9 +15,7 @@ interface VerificationPageProps {
     searchParams: Promise<{ status?: string }>;
 }
 
-export default async function AdminVerificationPage({
-    searchParams,
-}: VerificationPageProps) {
+async function VerificationContent({ searchParams }: VerificationPageProps) {
     const { status } = await searchParams;
     const filter =
         status && VALID_STATUSES.has(status as OperatorStatus)
@@ -25,7 +23,12 @@ export default async function AdminVerificationPage({
             : "pending";
 
     const operatorsRes = await getOperatorsAction(filter);
+    return <VerificationQueueClient operators={operatorsRes.data} />;
+}
 
+export default function AdminVerificationPage({
+    searchParams,
+}: VerificationPageProps) {
     return (
         <div className="space-y-6 p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -40,7 +43,13 @@ export default async function AdminVerificationPage({
                 </Suspense>
             </div>
 
-            <VerificationQueueClient operators={operatorsRes.data} />
+            <Suspense
+                fallback={
+                    <div className="h-64 animate-pulse rounded-2xl border border-border bg-card" />
+                }
+            >
+                <VerificationContent searchParams={searchParams} />
+            </Suspense>
         </div>
     );
 }

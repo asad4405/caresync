@@ -1,21 +1,13 @@
+import { Suspense } from "react";
 import OperatorStatsGrid from "@/components/dashboard/operator/OperatorStatsGrid";
 import { getOperatorAnalyticsAction } from "@/lib/actions/operator/operator.actions";
 
-export default async function OperatorAnalyticsPage() {
+async function OperatorAnalyticsContent() {
     const analyticsRes = await getOperatorAnalyticsAction();
     const { summary, monthlyVolume } = analyticsRes.data;
 
     return (
-        <div className="space-y-6 p-6">
-            <div>
-                <h1 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-100">
-                    Analytics & Earnings
-                </h1>
-                <p className="text-sm text-neutral-500 dark:text-neutral-400">
-                    MongoDB aggregation breakdown of revenue, completed visits, monthly volume, and ratings.
-                </p>
-            </div>
-
+        <>
             <OperatorStatsGrid analytics={analyticsRes.data} />
 
             <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
@@ -60,6 +52,29 @@ export default async function OperatorAnalyticsPage() {
                     %
                 </span>
             </div>
+        </>
+    );
+}
+
+export default function OperatorAnalyticsPage() {
+    return (
+        <div className="space-y-6 p-6">
+            <div>
+                <h1 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-100">
+                    Analytics &amp; Earnings
+                </h1>
+                <p className="text-sm text-neutral-500 dark:text-neutral-400">
+                    MongoDB aggregation breakdown of revenue, completed visits, monthly volume, and ratings.
+                </p>
+            </div>
+
+            <Suspense
+                fallback={
+                    <div className="h-64 animate-pulse rounded-2xl border border-border bg-card" />
+                }
+            >
+                <OperatorAnalyticsContent />
+            </Suspense>
         </div>
     );
 }

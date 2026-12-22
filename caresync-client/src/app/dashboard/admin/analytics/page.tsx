@@ -1,10 +1,19 @@
+import { Suspense } from "react";
 import AdminStatsGrid from "@/components/dashboard/admin/AdminStatsGrid";
 import AnalyticsBreakdownCards from "@/components/dashboard/admin/AnalyticsBreakdownCards";
 import { getGlobalAnalyticsAction } from "@/lib/actions/admin/admin.actions";
 
-export default async function AdminAnalyticsPage() {
+async function AdminAnalyticsContent() {
     const analyticsRes = await getGlobalAnalyticsAction();
+    return (
+        <>
+            <AdminStatsGrid analytics={analyticsRes.data} />
+            <AnalyticsBreakdownCards analytics={analyticsRes.data} />
+        </>
+    );
+}
 
+export default function AdminAnalyticsPage() {
     return (
         <div className="space-y-6 p-6">
             <div>
@@ -16,8 +25,13 @@ export default async function AdminAnalyticsPage() {
                 </p>
             </div>
 
-            <AdminStatsGrid analytics={analyticsRes.data} />
-            <AnalyticsBreakdownCards analytics={analyticsRes.data} />
+            <Suspense
+                fallback={
+                    <div className="h-64 animate-pulse rounded-2xl border border-border bg-card" />
+                }
+            >
+                <AdminAnalyticsContent />
+            </Suspense>
         </div>
     );
 }

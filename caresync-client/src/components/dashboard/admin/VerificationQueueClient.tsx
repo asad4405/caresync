@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ExternalLink, FileCheck2, ShieldCheck, X } from "lucide-react";
 import { toast } from "sonner";
@@ -295,11 +296,14 @@ export default function VerificationQueueClient({
                                 </div>
 
                                 {inspectedOp.licenseDocumentUrl ? (
-                                    <div className="mt-2 overflow-hidden rounded-lg border border-border bg-muted/30">
-                                        <img
+                                    <div className="relative mt-2 h-64 w-full overflow-hidden rounded-lg border border-border bg-muted/30">
+                                        <Image
                                             src={inspectedOp.licenseDocumentUrl}
                                             alt="Medical license certificate"
-                                            className="max-h-64 w-full object-contain"
+                                            fill
+                                            sizes="500px"
+                                            unoptimized
+                                            className="object-contain"
                                         />
                                     </div>
                                 ) : (

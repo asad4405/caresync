@@ -1,9 +1,13 @@
+import { Suspense } from "react";
 import PatientsQueueTable from "@/components/dashboard/operator/PatientsQueueTable";
 import { getOperatorAppointmentsAction } from "@/lib/actions/operator/operator.actions";
 
-export default async function OperatorQueuePage() {
+async function OperatorQueueContent() {
     const queueRes = await getOperatorAppointmentsAction();
+    return <PatientsQueueTable appointments={queueRes.data} />;
+}
 
+export default function OperatorQueuePage() {
     return (
         <div className="space-y-6 p-6">
             <div>
@@ -15,7 +19,13 @@ export default async function OperatorQueuePage() {
                 </p>
             </div>
 
-            <PatientsQueueTable appointments={queueRes.data} />
+            <Suspense
+                fallback={
+                    <div className="h-64 animate-pulse rounded-2xl border border-border bg-card" />
+                }
+            >
+                <OperatorQueueContent />
+            </Suspense>
         </div>
     );
 }

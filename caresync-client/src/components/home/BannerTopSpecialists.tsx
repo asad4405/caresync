@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -80,11 +81,16 @@ export default async function BannerTopSpecialists() {
                         >
                             <div className="flex min-w-0 items-center gap-3">
                                 {doc.image ? (
-                                    <img
-                                        src={doc.image}
-                                        alt={doc.name}
-                                        className="h-11 w-11 shrink-0 rounded-xl object-cover object-top"
-                                    />
+                                    <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl">
+                                        <Image
+                                            src={doc.image}
+                                            alt={doc.name}
+                                            fill
+                                            sizes="44px"
+                                            unoptimized
+                                            className="object-cover object-top"
+                                        />
+                                    </div>
                                 ) : (
                                     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-500/10 text-sm font-bold text-teal-700 dark:text-teal-300">
                                         {getInitials(doc.name)}

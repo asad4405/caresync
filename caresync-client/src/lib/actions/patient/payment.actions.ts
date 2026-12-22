@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
 import { fetchWithAuth } from "@/lib/fetchWithAuth";
 
 const API_BASE = (
@@ -81,7 +82,8 @@ export async function createCheckoutSessionAction(appointmentId: string) {
             url: json.data.url,
             sessionId: json.data.sessionId,
         };
-    } catch {
+    } catch (error) {
+        unstable_rethrow(error);
         return {
             success: false,
             message: "Network error starting Stripe checkout.",
@@ -126,7 +128,8 @@ export async function verifyStripePaymentAction(sessionId: string) {
             message: json.message ?? "Payment verified and appointment confirmed.",
             data: json.data,
         };
-    } catch {
+    } catch (error) {
+        unstable_rethrow(error);
         return {
             success: false,
             message: "Network error verifying Stripe payment.",
@@ -143,7 +146,8 @@ export async function markPaymentFailedAction(appointmentId: string) {
             body: JSON.stringify({ appointmentId }),
         });
         return { success: res.ok };
-    } catch {
+    } catch (error) {
+        unstable_rethrow(error);
         return { success: false };
     }
 }
@@ -174,7 +178,8 @@ export async function getMyPaymentsAction() {
             success: true,
             data: json?.data ?? [],
         };
-    } catch {
+    } catch (error) {
+        unstable_rethrow(error);
         return {
             success: false,
             message: "Network error loading payments.",

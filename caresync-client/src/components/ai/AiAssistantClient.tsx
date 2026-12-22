@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import {
     AlertTriangle,
@@ -66,13 +66,19 @@ export default function AiAssistantClient() {
     const [messages, setMessages] = useState<ChatTurn[]>([]);
     const [input, setInput] = useState("");
     const [isPending, startTransition] = useTransition();
+    const turnCounterRef = useRef(0);
+
+    const nextTurnId = (prefix: "u" | "a") => {
+        turnCounterRef.current += 1;
+        return `${prefix}-${turnCounterRef.current}`;
+    };
 
     const sendMessage = (rawText: string) => {
         const text = rawText.trim();
         if (text.length < 2 || isPending) return;
 
         const userTurn: ChatTurn = {
-            id: `u-${Date.now()}`,
+            id: nextTurnId("u"),
             role: "user",
             content: text,
         };
@@ -95,7 +101,7 @@ export default function AiAssistantClient() {
             }
 
             const assistantTurn: ChatTurn = {
-                id: `a-${Date.now()}`,
+                id: nextTurnId("a"),
                 role: "assistant",
                 content: res.data.reply,
                 triage: res.data,
