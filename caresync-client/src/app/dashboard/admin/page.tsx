@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import AdminStatsGrid from "@/components/dashboard/admin/AdminStatsGrid";
 import OperatorFilterBar from "@/components/dashboard/admin/OperatorFilterBar";
@@ -39,8 +40,10 @@ export default async function AdminDashboardPage({
     return (
         <div className="space-y-8 p-6">
             <div>
-                <h1 className="text-2xl font-semibold">Admin Dashboard</h1>
-                <p className="text-sm text-neutral-500">
+                <h1 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-100">
+                    Admin Dashboard
+                </h1>
+                <p className="text-sm text-neutral-500 dark:text-neutral-400">
                     Manage operators, roles, transactions, and platform analytics.
                 </p>
             </div>
@@ -49,7 +52,17 @@ export default async function AdminDashboardPage({
 
             <section className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h2 className="text-lg font-medium">Operators</h2>
+                    <div className="flex items-center gap-3">
+                        <h2 className="text-lg font-medium text-neutral-900 dark:text-neutral-100">
+                            Operators
+                        </h2>
+                        <Link
+                            href="/dashboard/admin/verification"
+                            className="text-xs font-medium text-teal-600 hover:underline dark:text-teal-400"
+                        >
+                            Verification Queue
+                        </Link>
+                    </div>
                     <Suspense fallback={null}>
                         <OperatorFilterBar />
                     </Suspense>
@@ -58,7 +71,17 @@ export default async function AdminDashboardPage({
             </section>
 
             <section className="space-y-3">
-                <h2 className="text-lg font-medium">Recent Transactions</h2>
+                <div className="flex items-center justify-between gap-3">
+                    <h2 className="text-lg font-medium text-neutral-900 dark:text-neutral-100">
+                        Recent Transactions
+                    </h2>
+                    <Link
+                        href="/dashboard/admin/transactions"
+                        className="text-xs font-medium text-teal-600 hover:underline dark:text-teal-400"
+                    >
+                        View all
+                    </Link>
+                </div>
                 <TransactionsTable transactions={txRes.data} />
             </section>
         </div>

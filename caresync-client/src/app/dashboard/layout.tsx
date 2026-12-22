@@ -7,48 +7,72 @@ import type { DashboardRole } from "@/components/dashboard/DashboardNav";
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
 import { useSession } from "@/lib/auth-client";
 
-function resolveRole(pathname: string): DashboardRole {
+type SessionUser = {
+    role?: string;
+    status?: string;
+    isVerified?: boolean;
+};
+
+function resolveRole(pathname: string): DashboardRole | "SHARED" {
+    if (pathname.startsWith("/dashboard/profile")) return "SHARED";
     if (pathname.startsWith("/dashboard/admin")) return "Admin";
     if (pathname.startsWith("/dashboard/operator")) return "Operator";
     return "Patient";
+}
+
+function getActualRole(role?: string): DashboardRole {
+    if (role === "Admin") return "Admin";
+    if (role === "Operator") return "Operator";
+    return "Patient";
+}
+
+function getRoleHome(role: DashboardRole): string {
+    if (role === "Admin") return "/dashboard/admin";
+    if (role === "Operator") return "/dashboard/operator";
+    return "/dashboard/patient";
 }
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
     const pathname = usePathname();
     const router = useRouter();
     const { data: sessionData, isPending } = useSession();
-    const role = resolveRole(pathname);
+    const routeRole = resolveRole(pathname);
     const [mobileOpen, setMobileOpen] = useState(false);
+
+    const user = sessionData?.user as SessionUser | undefined;
+    const actualRole = getActualRole(user?.role);
+    const status = user?.status;
+    const isBlockedOperator =
+        actualRole === "Operator" &&
+        (status !== "active" || user?.isVerified === false);
+    const isBlockedAccount = Boolean(status && status !== "active");
 
     useEffect(() => {
         if (isPending) return;
-
-        const user = sessionData?.user as
-            | { role?: string; status?: string }
-            | undefined;
 
         if (!user) {
             router.replace("/login");
             return;
         }
 
-        const actualRole: DashboardRole =
-            user.role === "Admin"
-                ? "Admin"
-                : user.role === "Operator"
-                    ? "Operator"
-                    : "Patient";
-
-        if (actualRole !== role) {
-            router.replace(
-                actualRole === "Admin"
-                    ? "/dashboard/admin"
-                    : actualRole === "Operator"
-                        ? "/dashboard/operator"
-                        : "/dashboard/patient"
-            );
+        if (isBlockedAccount || isBlockedOperator) {
+            router.replace(`/account-status?status=${status ?? "pending"}`);
+            return;
         }
-    }, [isPending, role, router, sessionData]);
+
+        if (routeRole !== "SHARED" && actualRole !== routeRole) {
+            router.replace(getRoleHome(actualRole));
+        }
+    }, [
+        actualRole,
+        isBlockedAccount,
+        isBlockedOperator,
+        isPending,
+        routeRole,
+        router,
+        status,
+        user,
+    ]);
 
     if (isPending) {
         return (
@@ -58,22 +82,14 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         );
     }
 
-    if (!sessionData?.user) return null;
-
-    const actualRole: DashboardRole =
-        (sessionData.user as { role?: string }).role === "Admin"
-            ? "Admin"
-            : (sessionData.user as { role?: string }).role === "Operator"
-                ? "Operator"
-                : "Patient";
-
-    if (actualRole !== role) return null;
+    if (!user || isBlockedAccount || isBlockedOperator) return null;
+    if (routeRole !== "SHARED" && actualRole !== routeRole) return null;
 
     return (
         <div className="grid min-h-[calc(100vh-12rem)] gap-6 py-3 md:grid-cols-12 md:py-6">
             <div className="hidden md:col-span-3 md:block">
                 <DashboardSidebar
-                    role={role}
+                    role={actualRole}
                     mobileOpen={mobileOpen}
                     onMobileOpenChange={setMobileOpen}
                 />
