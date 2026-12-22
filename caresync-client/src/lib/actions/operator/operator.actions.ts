@@ -1,6 +1,7 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { revalidatePath } from "next/cache";
+import { fetchWithAuth } from "@/lib/fetchWithAuth";
 import type {
     AppointmentStatus,
     ConsultationSlot,
@@ -10,34 +11,43 @@ import type {
 } from "@/types/operator.types";
 
 const API_BASE = (
-    process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api"
+    process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api/v1"
 ).replace(/\/+$/, "");
 
-async function getAuthHeaders(): Promise<HeadersInit> {
-    const cookieStore = await cookies();
-    const token =
-        cookieStore.get("caresync_token")?.value ??
-        cookieStore.get("better-auth.session_token")?.value;
-
-    return {
-        "Content-Type": "application/json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    };
+async function parseJsonSafe(res: Response): Promise<Record<string, unknown> | null> {
+    try {
+        return (await res.json()) as Record<string, unknown>;
+    } catch {
+        return null;
+    }
 }
 
 export async function getOperatorSlotsAction() {
     try {
-        const res = await fetch(`${API_BASE}/operator/slots`, {
-            headers: await getAuthHeaders(),
+        const res = await fetchWithAuth(`${API_BASE}/operator/slots`, {
+            method: "GET",
             cache: "no-store",
         });
-        const json = await res.json();
+        const json = await parseJsonSafe(res);
         if (!res.ok) {
-            return { success: false, message: json.message ?? "Failed to load slots.", data: [] as ConsultationSlot[] };
+            return {
+                success: false,
+                message:
+                    (typeof json?.message === "string" && json.message) ||
+                    `Failed to load slots (${res.status}).`,
+                data: [] as ConsultationSlot[],
+            };
         }
-        return { success: true, data: (json.data ?? []) as ConsultationSlot[] };
+        return {
+            success: true,
+            data: (json?.data ?? []) as ConsultationSlot[],
+        };
     } catch {
-        return { success: false, message: "Network error loading slots.", data: [] as ConsultationSlot[] };
+        return {
+            success: false,
+            message: "Network error loading slots.",
+            data: [] as ConsultationSlot[],
+        };
     }
 }
 
@@ -50,16 +60,22 @@ export async function createOperatorSlotAction(payload: {
     clinicName?: string;
 }) {
     try {
-        const res = await fetch(`${API_BASE}/operator/slots`, {
+        const res = await fetchWithAuth(`${API_BASE}/operator/slots`, {
             method: "POST",
-            headers: await getAuthHeaders(),
             body: JSON.stringify(payload),
         });
-        const json = await res.json();
+        const json = await parseJsonSafe(res);
         if (!res.ok) {
-            return { success: false, code: json.code as string | undefined, message: json.message ?? "Failed to create slot." };
+            return {
+                success: false,
+                code: typeof json?.code === "string" ? json.code : undefined,
+                message:
+                    (typeof json?.message === "string" && json.message) ||
+                    `Failed to create slot (${res.status}).`,
+            };
         }
-        return { success: true, data: json.data as ConsultationSlot };
+        revalidatePath("/dashboard/operator");
+        return { success: true, data: json?.data as ConsultationSlot };
     } catch {
         return { success: false, message: "Network error creating slot." };
     }
@@ -77,16 +93,22 @@ export async function updateOperatorSlotAction(
     }>
 ) {
     try {
-        const res = await fetch(`${API_BASE}/operator/slots/${slotId}`, {
+        const res = await fetchWithAuth(`${API_BASE}/operator/slots/${slotId}`, {
             method: "PATCH",
-            headers: await getAuthHeaders(),
             body: JSON.stringify(payload),
         });
-        const json = await res.json();
+        const json = await parseJsonSafe(res);
         if (!res.ok) {
-            return { success: false, code: json.code as string | undefined, message: json.message ?? "Failed to update slot." };
+            return {
+                success: false,
+                code: typeof json?.code === "string" ? json.code : undefined,
+                message:
+                    (typeof json?.message === "string" && json.message) ||
+                    `Failed to update slot (${res.status}).`,
+            };
         }
-        return { success: true, data: json.data as ConsultationSlot };
+        revalidatePath("/dashboard/operator");
+        return { success: true, data: json?.data as ConsultationSlot };
     } catch {
         return { success: false, message: "Network error updating slot." };
     }
@@ -94,14 +116,19 @@ export async function updateOperatorSlotAction(
 
 export async function deleteOperatorSlotAction(slotId: string) {
     try {
-        const res = await fetch(`${API_BASE}/operator/slots/${slotId}`, {
+        const res = await fetchWithAuth(`${API_BASE}/operator/slots/${slotId}`, {
             method: "DELETE",
-            headers: await getAuthHeaders(),
         });
-        const json = await res.json();
+        const json = await parseJsonSafe(res);
         if (!res.ok) {
-            return { success: false, message: json.message ?? "Failed to delete slot." };
+            return {
+                success: false,
+                message:
+                    (typeof json?.message === "string" && json.message) ||
+                    `Failed to delete slot (${res.status}).`,
+            };
         }
+        revalidatePath("/dashboard/operator");
         return { success: true };
     } catch {
         return { success: false, message: "Network error deleting slot." };
@@ -118,17 +145,30 @@ export async function getOperatorAppointmentsAction(filters?: {
         if (filters?.date) params.set("date", filters.date);
 
         const qs = params.toString() ? `?${params.toString()}` : "";
-        const res = await fetch(`${API_BASE}/operator/appointments${qs}`, {
-            headers: await getAuthHeaders(),
+        const res = await fetchWithAuth(`${API_BASE}/operator/appointments${qs}`, {
+            method: "GET",
             cache: "no-store",
         });
-        const json = await res.json();
+        const json = await parseJsonSafe(res);
         if (!res.ok) {
-            return { success: false, message: json.message ?? "Failed to load queue.", data: [] as OperatorAppointment[] };
+            return {
+                success: false,
+                message:
+                    (typeof json?.message === "string" && json.message) ||
+                    `Failed to load queue (${res.status}).`,
+                data: [] as OperatorAppointment[],
+            };
         }
-        return { success: true, data: (json.data ?? []) as OperatorAppointment[] };
+        return {
+            success: true,
+            data: (json?.data ?? []) as OperatorAppointment[],
+        };
     } catch {
-        return { success: false, message: "Network error loading queue.", data: [] as OperatorAppointment[] };
+        return {
+            success: false,
+            message: "Network error loading queue.",
+            data: [] as OperatorAppointment[],
+        };
     }
 }
 
@@ -142,18 +182,29 @@ export async function updateOperatorAppointmentAction(
     }>
 ) {
     try {
-        const res = await fetch(`${API_BASE}/operator/appointments/${id}`, {
-            method: "PATCH",
-            headers: await getAuthHeaders(),
-            body: JSON.stringify(payload),
-        });
-        const json = await res.json();
+        const res = await fetchWithAuth(
+            `${API_BASE}/operator/appointments/${id}`,
+            {
+                method: "PATCH",
+                body: JSON.stringify(payload),
+            }
+        );
+        const json = await parseJsonSafe(res);
         if (!res.ok) {
-            return { success: false, message: json.message ?? "Failed to update appointment." };
+            return {
+                success: false,
+                message:
+                    (typeof json?.message === "string" && json.message) ||
+                    `Failed to update appointment (${res.status}).`,
+            };
         }
-        return { success: true, data: json.data as OperatorAppointment };
+        revalidatePath("/dashboard/operator");
+        return { success: true, data: json?.data as OperatorAppointment };
     } catch {
-        return { success: false, message: "Network error updating appointment." };
+        return {
+            success: false,
+            message: "Network error updating appointment.",
+        };
     }
 }
 
@@ -170,16 +221,29 @@ export async function getOperatorAnalyticsAction() {
     };
 
     try {
-        const res = await fetch(`${API_BASE}/analytics/operator`, {
-            headers: await getAuthHeaders(),
+        const res = await fetchWithAuth(`${API_BASE}/analytics/operator`, {
+            method: "GET",
             cache: "no-store",
         });
-        const json = await res.json();
+        const json = await parseJsonSafe(res);
         if (!res.ok) {
-            return { success: false, data: fallback };
+            return {
+                success: false,
+                message:
+                    (typeof json?.message === "string" && json.message) ||
+                    `Failed to load analytics (${res.status}).`,
+                data: fallback,
+            };
         }
-        return { success: true, data: (json.data ?? fallback) as OperatorAnalyticsData };
+        return {
+            success: true,
+            data: (json?.data ?? fallback) as OperatorAnalyticsData,
+        };
     } catch {
-        return { success: false, data: fallback };
+        return {
+            success: false,
+            message: "Network error loading analytics.",
+            data: fallback,
+        };
     }
 }
