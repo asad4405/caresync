@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { verifyOperatorAction } from "@/lib/actions/admin/admin.actions";
 import type { AdminUser, OperatorStatus } from "@/types/admin.types";
 
@@ -34,17 +35,27 @@ export default function VerificationQueueClient({
         if (ids.length === 0) return;
         setFeedback(null);
         startTransition(async () => {
-            await Promise.all(
-                ids.map((id) =>
-                    verifyOperatorAction(id, {
-                        status,
-                        isVerified: status === "active",
-                    })
-                )
-            );
-            setSelectedIds((prev) => prev.filter((id) => !ids.includes(id)));
-            setFeedback(`Updated ${ids.length} record(s) to ${status}.`);
-            router.refresh();
+            try {
+                await Promise.all(
+                    ids.map((id) =>
+                        verifyOperatorAction(id, {
+                            status,
+                            isVerified: status === "active",
+                        })
+                    )
+                );
+                const msg = `Updated ${ids.length} record(s) to ${status}.`;
+                setSelectedIds((prev) => prev.filter((id) => !ids.includes(id)));
+                setFeedback(msg);
+                toast.success(msg);
+                router.refresh();
+            } catch (error) {
+                toast.error(
+                    error instanceof Error
+                        ? error.message
+                        : "Failed to update selected operators."
+                );
+            }
         });
     }
 

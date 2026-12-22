@@ -1,6 +1,8 @@
 "use client";
 
 import { useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { verifyOperatorAction } from "@/lib/actions/admin/admin.actions";
 import type { OperatorStatus } from "@/types/admin.types";
 
@@ -13,14 +15,25 @@ export default function OperatorActionButtons({
     operatorId,
     currentStatus,
 }: OperatorActionButtonsProps) {
+    const router = useRouter();
     const [isPending, startTransition] = useTransition();
 
     function handleVerify(status: OperatorStatus) {
         startTransition(async () => {
-            await verifyOperatorAction(operatorId, {
-                status,
-                isVerified: status === "active",
-            });
+            try {
+                const res = await verifyOperatorAction(operatorId, {
+                    status,
+                    isVerified: status === "active",
+                });
+                toast.success(res.message ?? `Operator updated to ${status}.`);
+                router.refresh();
+            } catch (error) {
+                toast.error(
+                    error instanceof Error
+                        ? error.message
+                        : "Failed to update operator status."
+                );
+            }
         });
     }
 

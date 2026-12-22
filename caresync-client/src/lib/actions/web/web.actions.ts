@@ -1,0 +1,313 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { fetchWithAuth } from "@/lib/fetchWithAuth";
+
+const BASE_URL = (
+    process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1"
+).replace(/\/+$/, "");
+
+export interface DoctorReview {
+    _id?: string;
+    patientName: string;
+    rating: number;
+    comment: string;
+    createdAt?: string;
+}
+
+export interface DoctorItem {
+    _id: string;
+    name: string;
+    email?: string;
+    image?: string;
+    department: string;
+    specialty?: string;
+    location?: string;
+    clinicName?: string;
+    consultationFee: number;
+    rating?: number;
+    reviewsCount?: number;
+    experienceYears?: number;
+    bmdcReg?: string;
+    languages?: string[];
+    qualifications?: string[];
+    bio?: string;
+    verified?: boolean;
+    isVerified?: boolean;
+    saved?: boolean;
+    reviews?: DoctorReview[];
+}
+
+export interface ConsultationSlot {
+    _id: string;
+    doctorId: string;
+    doctorName?: string;
+    clinicName?: string;
+    location?: string;
+    date: string;
+    startTime: string;
+    endTime: string;
+    fee: number;
+    mode: "In-Person" | "Online";
+    isBooked?: boolean;
+    status?: "Available" | "Booked";
+}
+
+export interface DoctorsListResult {
+    success: boolean;
+    data: DoctorItem[];
+    meta: {
+        total: number;
+        page: number;
+        limit: number;
+        totalPages: number;
+    };
+}
+
+export interface DoctorDetailResult {
+    success: boolean;
+    data: {
+        doctor: DoctorItem;
+        availableSlots: ConsultationSlot[];
+    };
+}
+
+async function parseJsonSafe<T>(res: Response): Promise<T | null> {
+    try {
+        return (await res.json()) as T;
+    } catch {
+        return null;
+    }
+}
+
+export async function getDoctorsAction(
+    params: Record<string, string | undefined>
+): Promise<DoctorsListResult> {
+    const query = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+        if (value?.trim()) {
+            query.set(key, value.trim());
+        }
+    });
+
+    try {
+        const res = await fetchWithAuth(`${BASE_URL}/doctors?${query.toString()}`, {
+            method: "GET",
+            cache: "no-store",
+        });
+
+        if (!res.ok) {
+            return {
+                success: false,
+                data: [],
+                meta: { total: 0, page: 1, limit: 9, totalPages: 1 },
+            };
+        }
+
+        const json = await parseJsonSafe<DoctorsListResult>(res);
+        return (
+            json ?? {
+                success: false,
+                data: [],
+                meta: { total: 0, page: 1, limit: 9, totalPages: 1 },
+            }
+        );
+    } catch {
+        return {
+            success: false,
+            data: [],
+            meta: { total: 0, page: 1, limit: 9, totalPages: 1 },
+        };
+    }
+}
+
+export async function getDoctorByIdAction(
+    id: string
+): Promise<DoctorDetailResult | null> {
+    try {
+        const res = await fetchWithAuth(`${BASE_URL}/doctors/${id}`, {
+            method: "GET",
+            cache: "no-store",
+        });
+
+        if (!res.ok) return null;
+        return await parseJsonSafe<DoctorDetailResult>(res);
+    } catch {
+        return null;
+    }
+}
+
+export interface ToggleSavedDoctorResult {
+    success: boolean;
+    saved?: boolean;
+    requiresAuth?: boolean;
+    message: string;
+}
+
+export async function toggleSavedDoctorAction(
+    doctorId: string
+): Promise<ToggleSavedDoctorResult> {
+    if (!doctorId) {
+        return { success: false, message: "Invalid specialist ID." };
+    }
+
+    try {
+        const res = await fetchWithAuth(`${BASE_URL}/doctors/${doctorId}/save`, {
+            method: "POST",
+            cache: "no-store",
+        });
+
+        const json = await parseJsonSafe<{
+            message?: string;
+            data?: { saved?: boolean };
+        }>(res);
+
+        if (res.status === 401) {
+            return {
+                success: false,
+                requiresAuth: true,
+                message: "Please login to save specialists.",
+            };
+        }
+
+        if (!res.ok) {
+            return {
+                success: false,
+                message: json?.message ?? "Could not update wishlist.",
+            };
+        }
+
+        const saved = Boolean(json?.data?.saved);
+        revalidatePath("/doctors");
+        revalidatePath(`/doctors/${doctorId}`);
+
+        return {
+            success: true,
+            saved,
+            message:
+                json?.message ??
+                (saved
+                    ? "Specialist saved to wishlist."
+                    : "Specialist removed from saved list."),
+        };
+    } catch {
+        return {
+            success: false,
+            message: "Network error while updating wishlist.",
+        };
+    }
+}
+
+export interface SubmitAppointmentResult {
+    success: boolean;
+    requiresAuth?: boolean;
+    redirectTo?: string;
+    message: string;
+}
+
+export async function submitAppointmentFormAction(
+    formData: FormData
+): Promise<SubmitAppointmentResult> {
+    const doctorId = String(formData.get("doctorId") ?? "");
+    const slotId = String(formData.get("slotId") ?? "");
+    const contactPhone = String(formData.get("contactPhone") ?? "").trim();
+    const symptoms = String(formData.get("symptoms") ?? "").trim();
+    const medicalHistory = String(formData.get("medicalHistory") ?? "").trim();
+
+    if (!slotId) {
+        return {
+            success: false,
+            message: "Please select an available slot.",
+        };
+    }
+
+    if (!symptoms) {
+        return {
+            success: false,
+            message: "Primary symptoms / reason for visit is required.",
+        };
+    }
+
+    const rawSlot = String(formData.get(`slot_${slotId}`) ?? "");
+    let date = "";
+    let startTime = "";
+    let endTime = "";
+    let consultationFee = 0;
+    let mode: "In-Person" | "Online" = "In-Person";
+
+    if (rawSlot) {
+        try {
+            const parsed = JSON.parse(rawSlot) as {
+                date?: string;
+                startTime?: string;
+                endTime?: string;
+                fee?: number;
+                mode?: "In-Person" | "Online";
+            };
+            date = parsed.date ?? "";
+            startTime = parsed.startTime ?? "";
+            endTime = parsed.endTime ?? "";
+            consultationFee = Number(parsed.fee) || 0;
+            mode = parsed.mode === "Online" ? "Online" : "In-Person";
+        } catch {
+            // Server resolves canonical slot details by slotId
+        }
+    }
+
+    try {
+        const res = await fetchWithAuth(`${BASE_URL}/appointments`, {
+            method: "POST",
+            cache: "no-store",
+            body: JSON.stringify({
+                doctorId,
+                slotId,
+                date,
+                startTime,
+                endTime,
+                consultationFee,
+                mode,
+                contactPhone,
+                symptoms,
+                medicalHistory,
+            }),
+        });
+
+        const data = await parseJsonSafe<{
+            message?: string;
+            data?: { _id?: string };
+        }>(res);
+
+        if (res.status === 401) {
+            return {
+                success: false,
+                requiresAuth: true,
+                message: "Please login as a Patient to book a consultation.",
+            };
+        }
+
+        if (!res.ok) {
+            const message =
+                res.status === 403
+                    ? "Only active Patient accounts can book consultations."
+                    : data?.message || "Could not book this slot.";
+            return { success: false, message };
+        }
+
+        const createdId = data?.data?._id ?? "";
+        revalidatePath(`/doctors/${doctorId}`);
+        revalidatePath("/dashboard/patient/appointments");
+
+        return {
+            success: true,
+            message: "Consultation slot booked successfully!",
+            redirectTo: createdId
+                ? `/dashboard/patient/appointments?booked=${encodeURIComponent(createdId)}`
+                : "/dashboard/patient/appointments?booked=1",
+        };
+    } catch {
+        return {
+            success: false,
+            message: "Network error while securing slot.",
+        };
+    }
+}
