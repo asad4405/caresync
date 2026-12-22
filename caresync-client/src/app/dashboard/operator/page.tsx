@@ -1,3 +1,4 @@
+import Link from "next/link";
 import OperatorStatsGrid from "@/components/dashboard/operator/OperatorStatsGrid";
 import PatientsQueueTable from "@/components/dashboard/operator/PatientsQueueTable";
 import SlotManager from "@/components/dashboard/operator/SlotManager";
@@ -7,50 +8,77 @@ import {
     getOperatorSlotsAction,
 } from "@/lib/actions/operator/operator.actions";
 
-export default async function OperatorDashboardPage() {
+export default async function OperatorOverviewPage() {
     const [analyticsRes, slotsRes, queueRes] = await Promise.all([
         getOperatorAnalyticsAction(),
         getOperatorSlotsAction(),
         getOperatorAppointmentsAction(),
     ]);
 
-    const loadError =
-        (!analyticsRes.success && analyticsRes.message) ||
-        (!slotsRes.success && slotsRes.message) ||
-        (!queueRes.success && queueRes.message) ||
-        null;
-
     return (
         <div className="space-y-8 p-6">
-            <div>
-                <h1 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-100">
-                    Operator Dashboard
-                </h1>
-                <p className="text-sm text-neutral-500 dark:text-neutral-400">
-                    Manage consultation slots, patient queue, digital prescriptions, and revenue analytics.
-                </p>
-            </div>
-
-            {loadError && (
-                <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-600 dark:text-rose-400">
-                    {loadError}
+            <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h1 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-100">
+                        Operator Overview
+                    </h1>
+                    <p className="text-sm text-neutral-500 dark:text-neutral-400">
+                        Quick snapshot of slots, upcoming patient queue, and earnings.
+                    </p>
                 </div>
-            )}
+
+                <div className="flex flex-wrap gap-2 text-xs font-medium">
+                    <Link
+                        href="/dashboard/operator/slots"
+                        className="rounded-lg border border-neutral-300 px-3 py-2 hover:bg-neutral-50 dark:border-neutral-700 dark:hover:bg-neutral-800"
+                    >
+                        Manage Slots
+                    </Link>
+                    <Link
+                        href="/dashboard/operator/queue"
+                        className="rounded-lg border border-neutral-300 px-3 py-2 hover:bg-neutral-50 dark:border-neutral-700 dark:hover:bg-neutral-800"
+                    >
+                        Patients Queue
+                    </Link>
+                    <Link
+                        href="/dashboard/operator/analytics"
+                        className="rounded-lg bg-teal-600 px-3 py-2 text-white hover:bg-teal-700"
+                    >
+                        Analytics
+                    </Link>
+                </div>
+            </div>
 
             <OperatorStatsGrid analytics={analyticsRes.data} />
 
             <section className="space-y-3">
-                <h2 className="text-lg font-medium text-neutral-900 dark:text-neutral-100">
-                    Schedule & Slots
-                </h2>
-                <SlotManager initialSlots={slotsRes.data} />
+                <div className="flex items-center justify-between">
+                    <h2 className="text-lg font-medium text-neutral-900 dark:text-neutral-100">
+                        Schedule & Slots
+                    </h2>
+                    <Link
+                        href="/dashboard/operator/slots"
+                        className="text-xs font-medium text-teal-600 hover:underline dark:text-teal-400"
+                    >
+                        Open full view
+                    </Link>
+                </div>
+                <SlotManager initialSlots={slotsRes.data.slice(0, 5)} />
             </section>
 
             <section className="space-y-3">
-                <h2 className="text-lg font-medium text-neutral-900 dark:text-neutral-100">
-                    My Patients Queue
-                </h2>
-                <PatientsQueueTable appointments={queueRes.data} />
+                <div className="flex items-center justify-between">
+                    <h2 className="text-lg font-medium text-neutral-900 dark:text-neutral-100">
+                        Recent Patients Queue
+                    </h2>
+                    <Link
+                        href="/dashboard/operator/queue"
+                        className="text-xs font-medium text-teal-600 hover:underline dark:text-teal-400"
+                    >
+                        Open full queue
+                    </Link>
+                </div>
+                <PatientsQueueTable appointments={queueRes.data.slice(0, 5)} />
             </section>
         </div>
     );

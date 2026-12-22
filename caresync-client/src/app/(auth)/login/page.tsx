@@ -1,11 +1,11 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Stethoscope } from "lucide-react";
 import { toast } from "sonner";
-import { authClient, signIn } from "@/lib/auth-client";
+import { authClient, signIn, useSession } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 
 type AuthFormState = {
@@ -19,9 +19,28 @@ type SessionUser = {
     status?: string;
 };
 
+function getDashboardRoute(role?: string): string {
+    if (role === "Admin") return "/dashboard/admin";
+    if (role === "Operator") return "/dashboard/operator";
+    return "/dashboard/patient";
+}
+
 export default function LoginPage() {
     const router = useRouter();
+    const { data: sessionData, isPending: isSessionPending } = useSession();
     const [showPassword, setShowPassword] = useState(false);
+
+    useEffect(() => {
+        if (isSessionPending) return;
+        const activeUser = sessionData?.user as SessionUser | undefined;
+        if (!activeUser) return;
+
+        const role = activeUser.role ?? "Patient";
+        const status = activeUser.status ?? "active";
+        if (status !== "active") return;
+
+        router.replace(getDashboardRoute(role));
+    }, [isSessionPending, router, sessionData]);
 
     const [state, formAction, isPending] = useActionState(
         async (_prev: AuthFormState, formData: FormData): Promise<AuthFormState> => {
@@ -66,15 +85,11 @@ export default function LoginPage() {
 
             toast.success("Logged in successfully!");
 
-            const target =
-                role === "Admin"
-                    ? "/dashboard/admin"
-                    : role === "Operator"
-                        ? "/dashboard/operator"
-                        : "/dashboard/patient";
-
-            router.push(target);
-            router.refresh();
+            const target = getDashboardRoute(role);
+            await authClient.getSession({
+                query: { disableCookieCache: true },
+            });
+            window.location.assign(target);
             return { error: null };
         },
         initialState

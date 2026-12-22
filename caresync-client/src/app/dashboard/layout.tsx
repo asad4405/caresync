@@ -35,7 +35,7 @@ function getRoleHome(role: DashboardRole): string {
 export default function DashboardLayout({ children }: { children: ReactNode }) {
     const pathname = usePathname();
     const router = useRouter();
-    const { data: sessionData, isPending } = useSession();
+    const { data: sessionData, isPending, isRefetching } = useSession();
     const routeRole = resolveRole(pathname);
     const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -48,7 +48,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     const isBlockedAccount = Boolean(status && status !== "active");
 
     useEffect(() => {
-        if (isPending) return;
+        if (isPending || (isRefetching && !user)) return;
 
         if (!user) {
             router.replace("/login");
@@ -68,13 +68,14 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         isBlockedAccount,
         isBlockedOperator,
         isPending,
+        isRefetching,
         routeRole,
         router,
         status,
         user,
     ]);
 
-    if (isPending) {
+    if (isPending || (isRefetching && !user)) {
         return (
             <div className="flex min-h-screen items-center justify-center bg-muted/25">
                 <div className="h-8 w-8 animate-spin rounded-full border-2 border-teal-600 border-t-transparent" />
