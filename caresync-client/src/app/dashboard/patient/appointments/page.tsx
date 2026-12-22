@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Building2, Calendar, Clock, MapPin, Stethoscope, Video } from "lucide-react";
 import CancelAppointmentButton from "@/components/dashboard/patient/CancelAppointmentButton";
 import PayNowButton from "@/components/dashboard/patient/PayNowButton";
+import ReviewAppointmentButton from "@/components/dashboard/patient/ReviewAppointmentButton";
 import {
     getMyAppointmentsAction,
     type PatientAppointmentStatus,
@@ -182,6 +183,18 @@ export default async function PatientAppointmentsPage({
                                             {appt.status === "Pending" && (
                                                 <CancelAppointmentButton
                                                     appointmentId={appt._id}
+                                                />
+                                            )}
+                                            {appt.status === "Completed" && (
+                                                <ReviewAppointmentButton
+                                                    appointmentId={appt._id}
+                                                    doctorName={
+                                                        appt.doctorName || "Specialist"
+                                                    }
+                                                    initialRating={appt.rating}
+                                                    initialComment={
+                                                        appt.reviewComment
+                                                    }
                                                 />
                                             )}
                                         </div>

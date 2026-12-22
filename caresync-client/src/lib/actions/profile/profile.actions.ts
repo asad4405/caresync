@@ -30,6 +30,7 @@ export interface UserProfile {
     consultationFee?: number;
     experienceYears?: number;
     bmdcReg?: string;
+    licenseDocumentUrl?: string;
     qualifications?: string[];
     languages?: string[];
 }
@@ -50,6 +51,7 @@ export interface UpdateProfileInput {
     consultationFee?: number;
     experienceYears?: number;
     bmdcReg?: string;
+    licenseDocumentUrl?: string;
     qualifications?: string[];
     languages?: string[];
 }

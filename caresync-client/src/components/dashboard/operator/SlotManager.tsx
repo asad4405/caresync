@@ -2,10 +2,12 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Pencil, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import {
     createOperatorSlotAction,
     deleteOperatorSlotAction,
+    updateOperatorSlotAction,
 } from "@/lib/actions/operator/operator.actions";
 import type { ConsultationSlot, SlotMode } from "@/types/operator.types";
 
@@ -23,6 +25,24 @@ export default function SlotManager({ initialSlots }: SlotManagerProps) {
     const [fee, setFee] = useState("500");
     const [mode, setMode] = useState<SlotMode>("Online");
     const [clinicName, setClinicName] = useState("");
+
+    const [editingSlot, setEditingSlot] = useState<ConsultationSlot | null>(null);
+    const [editDate, setEditDate] = useState("");
+    const [editStartTime, setEditStartTime] = useState("");
+    const [editEndTime, setEditEndTime] = useState("");
+    const [editFee, setEditFee] = useState("");
+    const [editMode, setEditMode] = useState<SlotMode>("Online");
+    const [editClinicName, setEditClinicName] = useState("");
+
+    const openEditModal = (slot: ConsultationSlot) => {
+        setEditingSlot(slot);
+        setEditDate(slot.date);
+        setEditStartTime(slot.startTime);
+        setEditEndTime(slot.endTime);
+        setEditFee(String(slot.fee));
+        setEditMode(slot.mode);
+        setEditClinicName(slot.clinicName ?? "");
+    };
 
     const handleCreate = (e: React.FormEvent) => {
         e.preventDefault();
@@ -50,6 +70,37 @@ export default function SlotManager({ initialSlots }: SlotManagerProps) {
 
             toast.success("Consultation slot created.");
             setClinicName("");
+            router.refresh();
+        });
+    };
+
+    const handleUpdate = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!editingSlot) return;
+
+        const numericFee = Number(editFee);
+        if (!editDate || Number.isNaN(numericFee) || numericFee < 0) {
+            toast.error("Please enter a valid date and consultation fee.");
+            return;
+        }
+
+        startTransition(async () => {
+            const res = await updateOperatorSlotAction(editingSlot._id, {
+                date: editDate,
+                startTime: editStartTime,
+                endTime: editEndTime,
+                fee: numericFee,
+                mode: editMode,
+                clinicName: editClinicName,
+            });
+
+            if (!res.success) {
+                toast.error(res.message ?? "Could not update slot.");
+                return;
+            }
+
+            toast.success("Consultation slot updated.");
+            setEditingSlot(null);
             router.refresh();
         });
     };
@@ -113,7 +164,7 @@ export default function SlotManager({ initialSlots }: SlotManagerProps) {
                 <button
                     type="submit"
                     disabled={isPending}
-                    className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50"
+                    className="cursor-pointer rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50"
                 >
                     {isPending ? "Saving..." : "Add Slot"}
                 </button>
@@ -133,15 +184,16 @@ export default function SlotManager({ initialSlots }: SlotManagerProps) {
                             <th className="px-4 py-3">Date</th>
                             <th className="px-4 py-3">Time</th>
                             <th className="px-4 py-3">Mode</th>
+                            <th className="px-4 py-3">Clinic</th>
                             <th className="px-4 py-3">Fee</th>
                             <th className="px-4 py-3">Status</th>
-                            <th className="px-4 py-3 text-right">Action</th>
+                            <th className="px-4 py-3 text-right">Actions</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800">
                         {initialSlots.length === 0 ? (
                             <tr>
-                                <td colSpan={6} className="px-4 py-6 text-center text-neutral-500">
+                                <td colSpan={7} className="px-4 py-6 text-center text-neutral-500">
                                     No consultation slots added yet.
                                 </td>
                             </tr>
@@ -153,26 +205,42 @@ export default function SlotManager({ initialSlots }: SlotManagerProps) {
                                         {slot.startTime} - {slot.endTime}
                                     </td>
                                     <td className="px-4 py-3">{slot.mode}</td>
+                                    <td className="px-4 py-3 text-xs text-neutral-500 dark:text-neutral-400">
+                                        {slot.clinicName || "-"}
+                                    </td>
                                     <td className="px-4 py-3">৳{slot.fee}</td>
                                     <td className="px-4 py-3">
                                         <span
-                                            className={`rounded-full px-2.5 py-0.5 text-xs ${slot.isBooked
+                                            className={`rounded-full px-2.5 py-0.5 text-xs ${
+                                                slot.isBooked
                                                     ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
                                                     : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
-                                                }`}
+                                            }`}
                                         >
                                             {slot.isBooked ? "Booked" : "Available"}
                                         </span>
                                     </td>
-                                    <td className="px-4 py-3 text-right">
-                                        <button
-                                            type="button"
-                                            disabled={isPending || slot.isBooked}
-                                            onClick={() => handleDelete(slot._id)}
-                                            className="rounded-md border border-rose-200 px-2.5 py-1 text-xs text-rose-600 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-rose-900 dark:text-rose-400"
-                                        >
-                                            Delete
-                                        </button>
+                                    <td className="px-4 py-3">
+                                        <div className="flex items-center justify-end gap-2">
+                                            <button
+                                                type="button"
+                                                disabled={isPending || slot.isBooked}
+                                                onClick={() => openEditModal(slot)}
+                                                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-neutral-300 px-2.5 py-1 text-xs text-neutral-700 hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
+                                            >
+                                                <Pencil className="h-3 w-3" />
+                                                Edit
+                                            </button>
+                                            <button
+                                                type="button"
+                                                disabled={isPending || slot.isBooked}
+                                                onClick={() => handleDelete(slot._id)}
+                                                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-rose-200 px-2.5 py-1 text-xs text-rose-600 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-rose-900 dark:text-rose-400"
+                                            >
+                                                <Trash2 className="h-3 w-3" />
+                                                Delete
+                                            </button>
+                                        </div>
                                     </td>
                                 </tr>
                             ))
@@ -180,6 +248,140 @@ export default function SlotManager({ initialSlots }: SlotManagerProps) {
                     </tbody>
                 </table>
             </div>
+
+            {/* Edit Slot Modal */}
+            {editingSlot && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+                    onClick={() => setEditingSlot(null)}
+                >
+                    <div
+                        className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className="flex items-center justify-between border-b border-border pb-3">
+                            <h3 className="text-base font-semibold text-foreground">
+                                Edit Consultation Slot
+                            </h3>
+                            <button
+                                type="button"
+                                onClick={() => setEditingSlot(null)}
+                                className="cursor-pointer rounded-lg p-1 text-muted-foreground hover:bg-muted"
+                            >
+                                <X className="h-4 w-4" />
+                            </button>
+                        </div>
+
+                        <form onSubmit={handleUpdate} className="mt-4 space-y-3">
+                            <div>
+                                <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                                    Date
+                                </label>
+                                <input
+                                    type="date"
+                                    required
+                                    value={editDate}
+                                    onChange={(e) => setEditDate(e.target.value)}
+                                    className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
+                                />
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                                        Start Time
+                                    </label>
+                                    <input
+                                        type="time"
+                                        required
+                                        value={editStartTime}
+                                        onChange={(e) =>
+                                            setEditStartTime(e.target.value)
+                                        }
+                                        className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                                        End Time
+                                    </label>
+                                    <input
+                                        type="time"
+                                        required
+                                        value={editEndTime}
+                                        onChange={(e) =>
+                                            setEditEndTime(e.target.value)
+                                        }
+                                        className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                                        Fee (BDT)
+                                    </label>
+                                    <input
+                                        type="number"
+                                        min={0}
+                                        required
+                                        value={editFee}
+                                        onChange={(e) => setEditFee(e.target.value)}
+                                        className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                                        Mode
+                                    </label>
+                                    <select
+                                        value={editMode}
+                                        onChange={(e) =>
+                                            setEditMode(e.target.value as SlotMode)
+                                        }
+                                        className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
+                                    >
+                                        <option value="Online">Online</option>
+                                        <option value="In-Person">In-Person</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                                    Clinic / Chamber Name
+                                </label>
+                                <input
+                                    type="text"
+                                    value={editClinicName}
+                                    onChange={(e) =>
+                                        setEditClinicName(e.target.value)
+                                    }
+                                    className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
+                                />
+                            </div>
+
+                            <div className="flex justify-end gap-2 pt-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setEditingSlot(null)}
+                                    className="cursor-pointer rounded-xl border border-border px-4 py-2 text-xs font-medium hover:bg-muted"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={isPending}
+                                    className="cursor-pointer rounded-xl bg-teal-600 px-4 py-2 text-xs font-medium text-white hover:bg-teal-700 disabled:opacity-60"
+                                >
+                                    {isPending ? "Updating..." : "Save Slot"}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

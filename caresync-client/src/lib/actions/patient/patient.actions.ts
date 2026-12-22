@@ -34,6 +34,8 @@ export interface PatientAppointmentItem {
     symptoms?: string;
     prescription?: string;
     consultationNotes?: string;
+    rating?: number;
+    reviewComment?: string;
     createdAt?: string;
 }
 
@@ -109,6 +111,45 @@ export async function cancelMyAppointmentAction(appointmentId: string) {
         return {
             success: false,
             message: "Network error cancelling appointment.",
+        };
+    }
+}
+
+export async function reviewMyAppointmentAction(
+    appointmentId: string,
+    payload: { rating: number; comment: string }
+) {
+    try {
+        const res = await fetchWithAuth(
+            `${API_BASE}/appointments/${appointmentId}/review`,
+            {
+                method: "POST",
+                cache: "no-store",
+                body: JSON.stringify(payload),
+            }
+        );
+        const json = await parseJsonSafe<{ success?: boolean; message?: string }>(
+            res
+        );
+
+        if (!res.ok) {
+            return {
+                success: false,
+                message:
+                    json?.message ?? `Failed to submit review (${res.status}).`,
+            };
+        }
+
+        revalidatePath("/dashboard/patient/appointments");
+        revalidatePath("/doctors");
+        return {
+            success: true,
+            message: json?.message ?? "Thank you for your review!",
+        };
+    } catch {
+        return {
+            success: false,
+            message: "Network error submitting review.",
         };
     }
 }

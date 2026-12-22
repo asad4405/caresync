@@ -6,10 +6,20 @@ export interface AdminUser {
     _id: string;
     name?: string;
     email: string;
+    image?: string;
     role: UserRole;
     status: OperatorStatus;
     isVerified?: boolean;
     department?: string;
+    specialty?: string;
+    clinicName?: string;
+    location?: string;
+    consultationFee?: number;
+    experienceYears?: number;
+    bmdcReg?: string;
+    licenseDocumentUrl?: string;
+    qualifications?: string[];
+    bio?: string;
     createdAt: string;
     updatedAt: string;
 }
@@ -31,7 +41,6 @@ export interface TransactionItem {
     createdAt: string;
 }
 
-
 export interface GlobalAnalytics {
     totalRevenue?: number;
     totalUsers?: number;
@@ -39,4 +48,27 @@ export interface GlobalAnalytics {
     totalOperators?: number;
     pendingOperators?: number;
     completedTransactions?: number;
+}
+
+export interface DepartmentItem {
+    _id: string;
+    name: string;
+    slug: string;
+    description: string;
+    createdAt: string;
+}
+
+export interface AdminAppointmentItem {
+    _id: string;
+    patientName?: string;
+    patientEmail?: string;
+    doctorName?: string;
+    department?: string;
+    date: string;
+    timeRange?: string;
+    fee?: number;
+    mode?: string;
+    status: string;
+    paymentStatus: string;
+    createdAt: string;
 }

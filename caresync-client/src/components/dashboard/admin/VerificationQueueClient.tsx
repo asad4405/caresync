@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { ExternalLink, FileCheck2, ShieldCheck, X } from "lucide-react";
 import { toast } from "sonner";
 import { verifyOperatorAction } from "@/lib/actions/admin/admin.actions";
 import type { AdminUser, OperatorStatus } from "@/types/admin.types";
@@ -16,6 +17,7 @@ export default function VerificationQueueClient({
     const router = useRouter();
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
     const [feedback, setFeedback] = useState<string | null>(null);
+    const [inspectedOp, setInspectedOp] = useState<AdminUser | null>(null);
     const [isPending, startTransition] = useTransition();
 
     const allSelected =
@@ -47,6 +49,7 @@ export default function VerificationQueueClient({
                 const msg = `Updated ${ids.length} record(s) to ${status}.`;
                 setSelectedIds((prev) => prev.filter((id) => !ids.includes(id)));
                 setFeedback(msg);
+                setInspectedOp(null);
                 toast.success(msg);
                 router.refresh();
             } catch (error) {
@@ -73,7 +76,7 @@ export default function VerificationQueueClient({
                         type="button"
                         disabled={isPending || selectedIds.length === 0}
                         onClick={() => applyStatus(selectedIds, "active")}
-                        className="rounded bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-50 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+                        className="cursor-pointer rounded bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
                     >
                         Approve Selected
                     </button>
@@ -81,7 +84,7 @@ export default function VerificationQueueClient({
                         type="button"
                         disabled={isPending || selectedIds.length === 0}
                         onClick={() => applyStatus(selectedIds, "suspended")}
-                        className="rounded bg-amber-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-amber-700 disabled:opacity-50 dark:bg-amber-600 dark:hover:bg-amber-500"
+                        className="cursor-pointer rounded bg-amber-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-amber-700 disabled:opacity-50"
                     >
                         Suspend Selected
                     </button>
@@ -89,7 +92,7 @@ export default function VerificationQueueClient({
                         type="button"
                         disabled={isPending || selectedIds.length === 0}
                         onClick={() => applyStatus(selectedIds, "rejected")}
-                        className="rounded bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700 disabled:opacity-50 dark:bg-red-600 dark:hover:bg-red-500"
+                        className="cursor-pointer rounded bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700 disabled:opacity-50"
                     >
                         Reject Selected
                     </button>
@@ -116,7 +119,8 @@ export default function VerificationQueueClient({
                                 />
                             </th>
                             <th className="p-3">Doctor / Operator</th>
-                            <th className="p-3">Department</th>
+                            <th className="p-3">Department &amp; Reg</th>
+                            <th className="p-3">Credentials</th>
                             <th className="p-3">Status</th>
                             <th className="p-3 text-right">Quick Action</th>
                         </tr>
@@ -137,15 +141,33 @@ export default function VerificationQueueClient({
                                     />
                                 </td>
                                 <td className="p-3">
-                                    <p className="font-medium text-neutral-900 dark:text-neutral-100">
-                                        {op.name || op.email}
-                                    </p>
+                                    <div className="flex items-center gap-2">
+                                        <p className="font-medium text-neutral-900 dark:text-neutral-100">
+                                            {op.name || op.email}
+                                        </p>
+                                        {op.isVerified && (
+                                            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                                        )}
+                                    </div>
                                     <p className="text-xs text-neutral-500 dark:text-neutral-400">
                                         {op.email}
                                     </p>
                                 </td>
-                                <td className="p-3 text-neutral-700 dark:text-neutral-300">
-                                    {op.department || "-"}
+                                <td className="p-3 text-xs text-neutral-700 dark:text-neutral-300">
+                                    <p>{op.department || "-"}</p>
+                                    <p className="text-neutral-500">
+                                        BMDC: {op.bmdcReg || "Not submitted"}
+                                    </p>
+                                </td>
+                                <td className="p-3">
+                                    <button
+                                        type="button"
+                                        onClick={() => setInspectedOp(op)}
+                                        className="inline-flex cursor-pointer items-center gap-1 rounded border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
+                                    >
+                                        <FileCheck2 className="h-3.5 w-3.5 text-teal-600" />
+                                        Inspect License
+                                    </button>
                                 </td>
                                 <td className="p-3 capitalize text-neutral-700 dark:text-neutral-300">
                                     {op.status}
@@ -155,7 +177,7 @@ export default function VerificationQueueClient({
                                         type="button"
                                         disabled={isPending}
                                         onClick={() => applyStatus([op._id], "active")}
-                                        className="rounded bg-emerald-600 px-2.5 py-1 text-xs text-white hover:bg-emerald-700 disabled:opacity-50 dark:hover:bg-emerald-500"
+                                        className="cursor-pointer rounded bg-emerald-600 px-2.5 py-1 text-xs text-white hover:bg-emerald-700 disabled:opacity-50"
                                     >
                                         Verify
                                     </button>
@@ -163,7 +185,7 @@ export default function VerificationQueueClient({
                                         type="button"
                                         disabled={isPending}
                                         onClick={() => applyStatus([op._id], "rejected")}
-                                        className="rounded bg-red-600 px-2.5 py-1 text-xs text-white hover:bg-red-700 disabled:opacity-50 dark:hover:bg-red-500"
+                                        className="cursor-pointer rounded bg-red-600 px-2.5 py-1 text-xs text-white hover:bg-red-700 disabled:opacity-50"
                                     >
                                         Reject
                                     </button>
@@ -173,7 +195,7 @@ export default function VerificationQueueClient({
                         {operators.length === 0 && (
                             <tr>
                                 <td
-                                    colSpan={5}
+                                    colSpan={6}
                                     className="p-5 text-center text-neutral-500 dark:text-neutral-400"
                                 >
                                     No pending or matching verification requests.
@@ -183,6 +205,140 @@ export default function VerificationQueueClient({
                     </tbody>
                 </table>
             </div>
+
+            {/* Medical License & Credentials Inspection Modal */}
+            {inspectedOp && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+                    onClick={() => setInspectedOp(null)}
+                >
+                    <div
+                        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-border bg-card p-6 shadow-xl"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className="flex items-start justify-between border-b border-border pb-3">
+                            <div>
+                                <h3 className="text-lg font-semibold text-foreground">
+                                    {inspectedOp.name || inspectedOp.email}
+                                </h3>
+                                <p className="text-xs text-muted-foreground">
+                                    {inspectedOp.email} &middot;{" "}
+                                    {inspectedOp.department || "General"}
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setInspectedOp(null)}
+                                className="cursor-pointer rounded-lg p-1 text-muted-foreground hover:bg-muted"
+                            >
+                                <X className="h-4 w-4" />
+                            </button>
+                        </div>
+
+                        <div className="mt-4 space-y-3 text-xs">
+                            <div className="grid grid-cols-2 gap-3 rounded-xl border border-border bg-muted/30 p-3.5">
+                                <div>
+                                    <p className="text-muted-foreground">BMDC Reg No.</p>
+                                    <p className="font-semibold text-foreground">
+                                        {inspectedOp.bmdcReg || "Not provided"}
+                                    </p>
+                                </div>
+                                <div>
+                                    <p className="text-muted-foreground">Clinic / Chamber</p>
+                                    <p className="font-semibold text-foreground">
+                                        {inspectedOp.clinicName || "Not provided"}
+                                    </p>
+                                </div>
+                                <div>
+                                    <p className="text-muted-foreground">Location</p>
+                                    <p className="font-semibold text-foreground">
+                                        {inspectedOp.location || "Not provided"}
+                                    </p>
+                                </div>
+                                <div>
+                                    <p className="text-muted-foreground">Consultation Fee</p>
+                                    <p className="font-semibold text-foreground">
+                                        {inspectedOp.consultationFee !== undefined
+                                            ? `৳${inspectedOp.consultationFee}`
+                                            : "Not set"}
+                                    </p>
+                                </div>
+                            </div>
+
+                            {inspectedOp.bio && (
+                                <div className="rounded-xl border border-border p-3">
+                                    <p className="font-semibold text-muted-foreground">
+                                        Clinical Bio
+                                    </p>
+                                    <p className="mt-1 text-sm text-foreground">
+                                        {inspectedOp.bio}
+                                    </p>
+                                </div>
+                            )}
+
+                            <div className="rounded-xl border border-border p-3">
+                                <div className="flex items-center justify-between">
+                                    <p className="font-semibold text-muted-foreground">
+                                        Medical License / Certificate Document
+                                    </p>
+                                    {inspectedOp.licenseDocumentUrl && (
+                                        <a
+                                            href={inspectedOp.licenseDocumentUrl}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="inline-flex items-center gap-1 font-medium text-teal-600 hover:underline"
+                                        >
+                                            Open Original
+                                            <ExternalLink className="h-3 w-3" />
+                                        </a>
+                                    )}
+                                </div>
+
+                                {inspectedOp.licenseDocumentUrl ? (
+                                    <div className="mt-2 overflow-hidden rounded-lg border border-border bg-muted/30">
+                                        <img
+                                            src={inspectedOp.licenseDocumentUrl}
+                                            alt="Medical license certificate"
+                                            className="max-h-64 w-full object-contain"
+                                        />
+                                    </div>
+                                ) : (
+                                    <p className="mt-2 text-muted-foreground">
+                                        No license certificate image uploaded yet. The operator can upload one in Profile Settings.
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+
+                        <div className="mt-5 flex flex-wrap justify-end gap-2 border-t border-border pt-4">
+                            <button
+                                type="button"
+                                disabled={isPending}
+                                onClick={() => applyStatus([inspectedOp._id], "active")}
+                                className="cursor-pointer rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-emerald-700"
+                            >
+                                Approve &amp; Verify
+                            </button>
+                            <button
+                                type="button"
+                                disabled={isPending}
+                                onClick={() => applyStatus([inspectedOp._id], "suspended")}
+                                className="cursor-pointer rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-amber-700"
+                            >
+                                Suspend
+                            </button>
+                            <button
+                                type="button"
+                                disabled={isPending}
+                                onClick={() => applyStatus([inspectedOp._id], "rejected")}
+                                className="cursor-pointer rounded-xl bg-red-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-red-700"
+                            >
+                                Reject
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

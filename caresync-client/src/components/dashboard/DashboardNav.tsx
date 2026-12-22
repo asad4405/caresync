@@ -14,6 +14,7 @@ import {
     UserCog,
     Sparkles,
     Bookmark,
+    FolderKanban,
     Home,
     type LucideIcon,
 } from "lucide-react";
@@ -45,6 +46,7 @@ export const DASHBOARD_NAV_BY_ROLE: Record<DashboardRole, DashboardNavItem[]> = 
     Admin: [
         { label: "Overview", href: "/dashboard/admin", icon: LayoutDashboard },
         { label: "Doctor Verification", href: "/dashboard/admin/verification", icon: ShieldCheck },
+        { label: "Departments & Bookings", href: "/dashboard/admin/operations", icon: FolderKanban },
         { label: "Global Analytics", href: "/dashboard/admin/analytics", icon: BarChart3 },
         { label: "Transaction Audit", href: "/dashboard/admin/transactions", icon: Receipt },
         { label: "Profile Settings", href: "/dashboard/admin/profile", icon: UserCog },

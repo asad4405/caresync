@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { fetchWithAuth } from "@/lib/fetchWithAuth";
 import type { ApiResponse } from "@/types/api.types";
 import type {
+    AdminAppointmentItem,
     AdminUser,
+    DepartmentItem,
     GlobalAnalytics,
     OperatorStatus,
     TransactionItem,
@@ -75,4 +77,46 @@ export async function getGlobalAnalyticsAction() {
         cache: "no-store",
     });
     return parseResponse<GlobalAnalytics>(res);
+}
+
+export async function getDepartmentsAction() {
+    const res = await fetchWithAuth(`${API_BASE}/admin/departments`, {
+        method: "GET",
+        cache: "no-store",
+    });
+    return parseResponse<DepartmentItem[]>(res);
+}
+
+export async function createDepartmentAction(payload: {
+    name: string;
+    description: string;
+}) {
+    const res = await fetchWithAuth(`${API_BASE}/admin/departments`, {
+        method: "POST",
+        body: JSON.stringify(payload),
+    });
+    const data = await parseResponse<DepartmentItem>(res);
+    revalidatePath("/dashboard/admin/operations");
+    return data;
+}
+
+export async function deleteDepartmentAction(id: string) {
+    const res = await fetchWithAuth(`${API_BASE}/admin/departments/${id}`, {
+        method: "DELETE",
+    });
+    const data = await parseResponse<null>(res);
+    revalidatePath("/dashboard/admin/operations");
+    return data;
+}
+
+export async function getSystemAppointmentsAction(status?: string) {
+    const query =
+        status && status !== "all"
+            ? `?status=${encodeURIComponent(status)}`
+            : "";
+    const res = await fetchWithAuth(`${API_BASE}/admin/appointments${query}`, {
+        method: "GET",
+        cache: "no-store",
+    });
+    return parseResponse<AdminAppointmentItem[]>(res);
 }
