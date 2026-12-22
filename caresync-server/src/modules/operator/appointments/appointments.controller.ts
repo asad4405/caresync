@@ -118,6 +118,13 @@ export async function updateAppointmentController(req: AuthRequest, res: Respons
         if ("notFound" in result) {
             return res.status(404).json({ success: false, message: "Appointment not found." });
         }
+        if ("unpaid" in result) {
+            return res.status(403).json({
+                success: false,
+                message:
+                    "Payment must be Paid before updating appointment status, attendance, or consultation notes.",
+            });
+        }
 
         return res.json({ success: true, data: result.data });
     } catch (error) {

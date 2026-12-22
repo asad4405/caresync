@@ -32,6 +32,10 @@ export async function updateOperatorAppointment(
     const appt = await col.findOne({ _id, doctorId });
     if (!appt) return { notFound: true as const };
 
+    if (appt.paymentStatus !== "Paid") {
+        return { unpaid: true as const };
+    }
+
     const updateFields: Partial<AppointmentDoc> = { updatedAt: new Date() };
     if (typeof patch.attended === "boolean") updateFields.attended = patch.attended;
     if (patch.status) updateFields.status = patch.status;

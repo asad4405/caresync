@@ -5,6 +5,7 @@ import adminRoutes from "../modules/admin/admin.routes.js";
 import { operatorAnalyticsController } from "../modules/operator/analytics/analytics.controller.js";
 import operatorRoutes from "../modules/operator/operator.routes.js";
 import patientAppointmentsRoutes from "../modules/patient/appointments/appointments.routes.js";
+import patientPaymentsRoutes from "../modules/patient/payments/payments.routes.js";
 import profileRoutes from "../modules/profile/profile.routes.js";
 import doctorsRoutes from "../modules/web/doctors/doctors.routes.js";
 
@@ -32,6 +33,7 @@ router.use("/doctors", doctorsRoutes);
 
 // patient
 router.use("/appointments", patientAppointmentsRoutes);
+router.use("/payments", patientPaymentsRoutes);
 
 // operator
 router.use("/operator", operatorRoutes);
