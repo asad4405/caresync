@@ -16,8 +16,8 @@ function getInitials(name: string): string {
 
 export function BannerTopSpecialistsSkeleton() {
     return (
-        <div className="relative rounded-3xl border border-border bg-card p-6 shadow-sm">
-            <div className="mb-5 flex items-center justify-between">
+        <div className="relative w-full min-w-0 overflow-hidden rounded-3xl border border-border bg-card p-4 shadow-sm sm:p-6">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
                 <div className="space-y-1.5">
                     <div className="h-3 w-24 animate-pulse rounded bg-muted" />
                     <div className="h-5 w-40 animate-pulse rounded bg-muted" />
@@ -52,9 +52,9 @@ export default async function BannerTopSpecialists() {
     const totalActive = meta.total > 0 ? meta.total : doctors.length;
 
     return (
-        <div className="relative rounded-3xl border border-border bg-card p-6 shadow-sm">
-            <div className="mb-5 flex items-center justify-between">
-                <div>
+        <div className="relative w-full min-w-0 overflow-hidden rounded-3xl border border-border bg-card p-4 shadow-sm sm:p-6">
+            <div className="mb-5 flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-0">
                     <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                         Live Availability
                     </p>
@@ -62,7 +62,7 @@ export default async function BannerTopSpecialists() {
                         Top Specialists Today
                     </h2>
                 </div>
-                <Badge className="bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/15 dark:text-emerald-400">
+                <Badge className="shrink-0 bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/15 dark:text-emerald-400">
                     {totalActive > 0 ? `${totalActive} Verified` : "Live Directory"}
                 </Badge>
             </div>
@@ -77,9 +77,9 @@ export default async function BannerTopSpecialists() {
                         <Link
                             key={doc._id}
                             href={`/doctors/${doc._id}`}
-                            className="flex items-center justify-between gap-3 rounded-2xl border border-border/70 bg-background p-3.5 transition hover:border-teal-300 hover:bg-muted/50 dark:hover:border-teal-800"
+                            className="flex w-full min-w-0 items-center justify-between gap-2.5 rounded-2xl border border-border/70 bg-background p-3 transition hover:border-teal-300 hover:bg-muted/50 sm:gap-3 sm:p-3.5 dark:hover:border-teal-800"
                         >
-                            <div className="flex min-w-0 items-center gap-3">
+                            <div className="flex min-w-0 flex-1 items-center gap-3">
                                 {doc.image ? (
                                     <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl">
                                         <Image
@@ -96,7 +96,7 @@ export default async function BannerTopSpecialists() {
                                         {getInitials(doc.name)}
                                     </div>
                                 )}
-                                <div className="min-w-0">
+                                <div className="min-w-0 flex-1">
                                     <p className="truncate text-sm font-semibold text-foreground">
                                         {doc.name}
                                     </p>
@@ -117,7 +117,7 @@ export default async function BannerTopSpecialists() {
             )}
 
             <div className="mt-5 grid grid-cols-2 gap-3 border-t border-border pt-4">
-                <div className="rounded-xl bg-muted/60 p-3">
+                <div className="min-w-0 rounded-xl bg-muted/60 p-3">
                     <p className="text-xl font-bold tabular-nums text-foreground">
                         10k+
                     </p>
@@ -125,7 +125,7 @@ export default async function BannerTopSpecialists() {
                         Consultations Done
                     </p>
                 </div>
-                <div className="rounded-xl bg-muted/60 p-3">
+                <div className="min-w-0 rounded-xl bg-muted/60 p-3">
                     <p className="text-xl font-bold tabular-nums text-foreground">
                         98.4%
                     </p>

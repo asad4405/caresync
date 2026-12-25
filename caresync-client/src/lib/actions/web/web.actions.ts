@@ -16,6 +16,18 @@ export interface DoctorReview {
     createdAt?: string;
 }
 
+export interface PublicReviewItem {
+    _id: string;
+    doctorId: string;
+    doctorName: string;
+    department: string;
+    location: string;
+    patientName: string;
+    rating: number;
+    comment: string;
+    createdAt?: string;
+}
+
 export interface DoctorItem {
     _id: string;
     name: string;
@@ -386,6 +398,98 @@ export async function submitAppointmentFormAction(
         return {
             success: false,
             message: "Network error while securing slot.",
+        };
+    }
+}
+
+export async function getPublicReviewsAction(
+    limit = 12
+): Promise<PublicReviewItem[]> {
+    try {
+        const res = await fetch(`${BASE_URL}/doctors/reviews?limit=${limit}`, {
+            method: "GET",
+            cache: "no-store",
+        });
+
+        if (!res.ok) return [];
+
+        const json = await parseJsonSafe<{
+            success?: boolean;
+            data?: PublicReviewItem[];
+        }>(res);
+
+        return Array.isArray(json?.data) ? json.data : [];
+    } catch (error) {
+        unstable_rethrow(error);
+        return [];
+    }
+}
+
+export interface SubmitDoctorReviewResult {
+    success: boolean;
+    requiresAuth?: boolean;
+    message: string;
+    data?: {
+        review: DoctorReview;
+        reviews: DoctorReview[];
+        rating: number;
+        reviewsCount: number;
+    };
+}
+
+export async function submitDoctorReviewAction(
+    doctorId: string,
+    input: { rating: number; comment: string }
+): Promise<SubmitDoctorReviewResult> {
+    if (!doctorId) {
+        return { success: false, message: "Invalid specialist ID." };
+    }
+
+    try {
+        const res = await fetchWithAuth(`${BASE_URL}/doctors/${doctorId}/reviews`, {
+            method: "POST",
+            cache: "no-store",
+            body: JSON.stringify({
+                rating: input.rating,
+                comment: input.comment.trim(),
+            }),
+        });
+
+        const json = await parseJsonSafe<{
+            success?: boolean;
+            message?: string;
+            data?: SubmitDoctorReviewResult["data"];
+        }>(res);
+
+        if (res.status === 401) {
+            return {
+                success: false,
+                requiresAuth: true,
+                message: "Please login as a Patient to submit a review.",
+            };
+        }
+
+        if (!res.ok) {
+            return {
+                success: false,
+                message: json?.message ?? "Could not submit review.",
+            };
+        }
+
+        revalidatePath(`/doctors/${doctorId}`);
+        revalidatePath("/doctors");
+        revalidatePath("/");
+
+        return {
+            success: true,
+            message: json?.message ?? "Thank you for your review!",
+            data: json?.data,
+        };
+    } catch (error) {
+        unstable_rethrow(error);
+        return {
+            success: false,
+            message: "Network error while submitting review.",
         };
     }
 }

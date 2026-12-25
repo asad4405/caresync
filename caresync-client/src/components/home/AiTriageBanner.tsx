@@ -29,7 +29,7 @@ export default function AiTriageBanner() {
 
                 <div className="relative grid items-center gap-8 lg:grid-cols-12">
                     
-                    <div className="flex flex-col items-start gap-5 lg:col-span-7">
+                    <div className="min-w-0 flex flex-col items-start gap-5 lg:col-span-7">
                         <Badge
                             variant="outline"
                             className="gap-1.5 rounded-full border-teal-300 bg-background/80 px-3.5 py-1 text-xs font-medium text-teal-700 dark:border-teal-800 dark:text-teal-300"
@@ -80,7 +80,7 @@ export default function AiTriageBanner() {
                         </div>
                     </div>
 
-                    <div className="lg:col-span-5">
+                    <div className="min-w-0 lg:col-span-5">
                         <div className="rounded-2xl border border-border bg-card/90 p-5 shadow-xs backdrop-blur-sm">
                             <div className="mb-4 flex items-center gap-3 border-b border-border pb-3">
                                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-600 text-white">

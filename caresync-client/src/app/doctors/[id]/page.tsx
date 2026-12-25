@@ -11,6 +11,7 @@ import {
     ShieldCheck,
     Star,
 } from "lucide-react";
+import DoctorReviewSection from "@/components/doctors/DoctorReviewSection";
 import SaveDoctorButton from "@/components/doctors/SaveDoctorButton";
 import SlotBookingPanel from "@/components/doctors/SlotBookingPanel";
 import { getDoctorByIdAction } from "@/lib/actions/web/web.actions";
@@ -39,7 +40,7 @@ async function DoctorDetailContent({
 
     return (
         <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
-            <div className="space-y-6 lg:col-span-7">
+            <div className="min-w-0 space-y-6 lg:col-span-7">
                 <section className="rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
                     <div className="flex flex-col gap-5 sm:flex-row">
                         <div className="relative h-36 w-36 shrink-0 overflow-hidden rounded-2xl bg-neutral-100 dark:bg-neutral-800">
@@ -90,7 +91,10 @@ async function DoctorDetailContent({
                             <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-xs text-neutral-600 dark:text-neutral-300">
                                 <span className="inline-flex items-center gap-1 font-medium text-amber-600">
                                     <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
-                                    {(doctor.rating ?? 4.9).toFixed(1)} ({doctor.reviewsCount ?? reviews.length} reviews)
+                                    {(doctor.reviewsCount ?? reviews.length) > 0 &&
+                                    typeof doctor.rating === "number"
+                                        ? `${doctor.rating.toFixed(1)} (${doctor.reviewsCount ?? reviews.length} reviews)`
+                                        : "No reviews yet"}
                                 </span>
                                 {typeof doctor.experienceYears === "number" &&
                                     doctor.experienceYears > 0 && (
@@ -145,35 +149,11 @@ async function DoctorDetailContent({
                     </div>
                 </section>
 
-                <section className="space-y-3 rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
-                    <h2 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">
-                        Patient Reviews ({reviews.length})
-                    </h2>
-                    {reviews.length === 0 ? (
-                        <p className="text-sm text-neutral-500">
-                            No written reviews yet for this specialist.
-                        </p>
-                    ) : (
-                        <div className="space-y-3">
-                            {reviews.map((rev, i) => (
-                                <div
-                                    key={rev._id ?? i}
-                                    className="rounded-xl border border-neutral-100 p-3.5 text-sm dark:border-neutral-800"
-                                >
-                                    <div className="flex items-center justify-between">
-                                        <span className="font-medium">{rev.patientName}</span>
-                                        <span className="text-xs font-semibold text-amber-600">
-                                            ★ {rev.rating.toFixed(1)}
-                                        </span>
-                                    </div>
-                                    <p className="mt-1 text-xs text-neutral-600 dark:text-neutral-300">
-                                        {rev.comment}
-                                    </p>
-                                </div>
-                            ))}
-                        </div>
-                    )}
-                </section>
+                <DoctorReviewSection
+                    doctorId={doctor._id}
+                    doctorName={doctor.name}
+                    initialReviews={reviews}
+                />
 
                 <Link
                     href="/doctors"
@@ -183,7 +163,7 @@ async function DoctorDetailContent({
                 </Link>
             </div>
 
-            <div className="lg:col-span-5">
+            <div className="min-w-0 lg:col-span-5">
                 <SlotBookingPanel
                     doctorId={doctor._id}
                     consultationFee={doctor.consultationFee}

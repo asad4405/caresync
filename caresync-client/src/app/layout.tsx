@@ -49,7 +49,7 @@ export default function RootLayout({
         className={`${openSans.className} flex min-h-full flex-col bg-background text-foreground`}
       >
         <Navbar />
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 md:px-6">
+        <main className="mx-auto w-full max-w-7xl flex-1 overflow-x-clip px-4 md:px-6">
           {children}
         </main>
         <Footer />

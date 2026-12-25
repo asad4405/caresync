@@ -6,7 +6,9 @@ import FeaturedSpecialists, {
     FeaturedSpecialistsSkeleton,
 } from "@/components/home/FeaturedSpecialists";
 import HowItWorks from "@/components/home/HowItWorks";
-import PatientTestimonials from "@/components/home/PatientTestimonials";
+import PatientTestimonialsLive, {
+    PatientTestimonialsSkeleton,
+} from "@/components/home/PatientTestimonialsLive";
 import WhyChooseUs from "@/components/home/WhyChooseUs";
 
 export default function Home() {
@@ -20,7 +22,9 @@ export default function Home() {
             <HowItWorks />
             <AiTriageBanner />
             <WhyChooseUs />
-            <PatientTestimonials />
+            <Suspense fallback={<PatientTestimonialsSkeleton />}>
+                <PatientTestimonialsLive />
+            </Suspense>
         </div>
     );
 }
