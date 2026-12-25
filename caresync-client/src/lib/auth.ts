@@ -3,96 +3,213 @@ import { jwt } from "better-auth/plugins";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 
-const url = process.env.MONGODB_URL;
-if (!url) {
-    throw new Error("Missing MONGODB_URL in environment variables.");
+interface CachedAuthState {
+    client: MongoClient;
+    auth: ReturnType<typeof createBetterAuth>;
+    connectPromise: Promise<void> | null;
 }
 
-const globalForMongo = globalThis as typeof globalThis & {
-    __caresyncMongoClient?: MongoClient;
+const globalForAuth = globalThis as typeof globalThis & {
+    __caresyncAuthState?: CachedAuthState;
 };
-
-const client = globalForMongo.__caresyncMongoClient ?? new MongoClient(url);
-if (process.env.NODE_ENV !== "production") {
-    globalForMongo.__caresyncMongoClient = client;
-}
-
-const db = client.db("caresync");
 
 const ALLOWED_SIGNUP_ROLES = new Set(["Patient", "Operator"]);
 
-export const auth = betterAuth({
-    baseURL: process.env.BETTER_AUTH_URL,
-    secret: process.env.BETTER_AUTH_SECRET,
-    emailAndPassword: {
-        enabled: true,
-    },
-    ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
-        ? {
-              socialProviders: {
-                  google: {
-                      clientId: process.env.GOOGLE_CLIENT_ID,
-                      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-                  },
-              },
-          }
-        : {}),
-    database: mongodbAdapter(db, {
-        client,
-    }),
-    user: {
-        additionalFields: {
-            role: {
-                type: "string",
-                required: false,
-                defaultValue: "Patient",
-                input: true,
-            },
-            status: {
-                type: "string",
-                required: false,
-                defaultValue: "active",
-                input: false,
-            },
-        },
-    },
-    databaseHooks: {
-        user: {
-            create: {
-                before: async (user, ctx) => {
-                    const isOAuthCallback = Boolean(
-                        ctx?.path?.includes("/callback") ||
-                            ctx?.path?.includes("/oauth2")
-                    );
-                    const rawRole = (user as { role?: string }).role;
-                    const role = isOAuthCallback
-                        ? "Patient"
-                        : rawRole && ALLOWED_SIGNUP_ROLES.has(rawRole)
-                          ? rawRole
-                          : "Patient";
-                    const status = role === "Operator" ? "pending" : "active";
+function buildTrustedOrigins(): string[] {
+    const origins = new Set<string>(["http://localhost:3000"]);
+    const candidates = [
+        process.env.BETTER_AUTH_URL,
+        process.env.NEXT_PUBLIC_APP_URL,
+        process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined,
+        process.env.VERCEL_BRANCH_URL
+            ? `https://${process.env.VERCEL_BRANCH_URL}`
+            : undefined,
+        process.env.VERCEL_PROJECT_PRODUCTION_URL
+            ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+            : undefined,
+    ];
 
-                    return {
-                        data: {
-                            ...user,
-                            role,
-                            status,
-                        },
-                    };
+    for (const candidate of candidates) {
+        if (!candidate) continue;
+        try {
+            origins.add(new URL(candidate).origin);
+        } catch {
+            // Ignore malformed URL entries
+        }
+    }
+
+    return Array.from(origins);
+}
+
+function isTopologyClosed(client: MongoClient): boolean {
+    const topology = (
+        client as unknown as {
+            topology?: { isDestroyed?: () => boolean; s?: { state?: string } };
+        }
+    ).topology;
+
+    if (!topology) return false;
+    if (typeof topology.isDestroyed === "function") {
+        return topology.isDestroyed();
+    }
+    return topology.s?.state === "closed";
+}
+
+function createBetterAuth(client: MongoClient) {
+    const db = client.db("caresync");
+
+    return betterAuth({
+        baseURL: process.env.BETTER_AUTH_URL ?? process.env.NEXT_PUBLIC_APP_URL,
+        secret: process.env.BETTER_AUTH_SECRET,
+        trustedOrigins: buildTrustedOrigins(),
+        emailAndPassword: {
+            enabled: true,
+        },
+        ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+            ? {
+                  socialProviders: {
+                      google: {
+                          clientId: process.env.GOOGLE_CLIENT_ID,
+                          clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+                      },
+                  },
+              }
+            : {}),
+        database: mongodbAdapter(db, {
+            client,
+        }),
+        user: {
+            additionalFields: {
+                role: {
+                    type: "string",
+                    required: false,
+                    defaultValue: "Patient",
+                    input: true,
+                },
+                status: {
+                    type: "string",
+                    required: false,
+                    defaultValue: "active",
+                    input: false,
                 },
             },
         },
-    },
-    plugins: [
-        jwt({
-            jwt: {
-                definePayload: ({ user }) => ({
-                    id: user.id,
-                    email: user.email,
-                    role: (user as { role?: string }).role ?? "Patient",
-                    status: (user as { status?: string }).status ?? "active",
-                }),
+        databaseHooks: {
+            user: {
+                create: {
+                    before: async (user, ctx) => {
+                        const isOAuthCallback = Boolean(
+                            ctx?.path?.includes("/callback") ||
+                                ctx?.path?.includes("/oauth2")
+                        );
+                        const rawRole = (user as { role?: string }).role;
+                        const role = isOAuthCallback
+                            ? "Patient"
+                            : rawRole && ALLOWED_SIGNUP_ROLES.has(rawRole)
+                              ? rawRole
+                              : "Patient";
+                        const status = role === "Operator" ? "pending" : "active";
+
+                        return {
+                            data: {
+                                ...user,
+                                role,
+                                status,
+                            },
+                        };
+                    },
+                },
             },
-        }),
-    ],
-});
+        },
+        plugins: [
+            jwt({
+                jwt: {
+                    definePayload: ({ user }) => ({
+                        id: user.id,
+                        email: user.email,
+                        role: (user as { role?: string }).role ?? "Patient",
+                        status: (user as { status?: string }).status ?? "active",
+                    }),
+                },
+            }),
+        ],
+    });
+}
+
+function createAuthState(): CachedAuthState {
+    const url = process.env.MONGODB_URL;
+    if (!url) {
+        throw new Error("Missing MONGODB_URL in environment variables.");
+    }
+
+    const client = new MongoClient(url, {
+        maxPoolSize: 10,
+        minPoolSize: 0,
+        serverSelectionTimeoutMS: 10000,
+        connectTimeoutMS: 10000,
+        socketTimeoutMS: 45000,
+        maxIdleTimeMS: 30000,
+    });
+
+    const state: CachedAuthState = {
+        client,
+        auth: createBetterAuth(client),
+        connectPromise: null,
+    };
+
+    globalForAuth.__caresyncAuthState = state;
+    return state;
+}
+
+async function resetAuthState(deadClient: MongoClient): Promise<void> {
+    if (globalForAuth.__caresyncAuthState?.client === deadClient) {
+        globalForAuth.__caresyncAuthState = undefined;
+    }
+    await deadClient.close().catch(() => {});
+}
+
+export async function resetAuthIfTopologyClosed(): Promise<void> {
+    const state = globalForAuth.__caresyncAuthState;
+    if (state && isTopologyClosed(state.client)) {
+        await resetAuthState(state.client);
+    }
+}
+
+export async function getAuth(): Promise<CachedAuthState["auth"]> {
+    let state = globalForAuth.__caresyncAuthState;
+
+    if (!state || isTopologyClosed(state.client)) {
+        if (state) {
+            await resetAuthState(state.client);
+        }
+        state = createAuthState();
+    }
+
+    if (!state.connectPromise) {
+        const currentClient = state.client;
+        state.connectPromise = currentClient
+            .connect()
+            .then(() => undefined)
+            .catch(async (error: unknown) => {
+                await resetAuthState(currentClient);
+                throw error;
+            });
+    }
+
+    await state.connectPromise;
+
+    if (isTopologyClosed(state.client)) {
+        await resetAuthState(state.client);
+        state = createAuthState();
+        state.connectPromise = state.client
+            .connect()
+            .then(() => undefined)
+            .catch(async (error: unknown) => {
+                await resetAuthState(state!.client);
+                throw error;
+            });
+        await state.connectPromise;
+    }
+
+    return state.auth;
+}

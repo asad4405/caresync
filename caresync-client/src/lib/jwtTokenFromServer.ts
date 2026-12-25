@@ -1,9 +1,10 @@
 import { headers } from "next/headers";
 import { unstable_rethrow } from "next/navigation";
-import { auth } from "./auth";
+import { getAuth, resetAuthIfTopologyClosed } from "./auth";
 
 export const getTokenFromServer = async (): Promise<string | null> => {
     try {
+        const auth = await getAuth();
         const tokenData = await auth.api.getToken({
             headers: await headers(),
         });
@@ -18,6 +19,7 @@ export const getTokenFromServer = async (): Promise<string | null> => {
             : null;
     } catch (err) {
         unstable_rethrow(err);
+        await resetAuthIfTopologyClosed();
         console.error("getTokenFromServer error:", err);
         return null;
     }
