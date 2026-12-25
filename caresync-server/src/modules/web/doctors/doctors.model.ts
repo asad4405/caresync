@@ -23,12 +23,15 @@ export interface SavedDoctorDocument {
 
 export interface DoctorReviewDocument {
     _id?: ObjectId;
+    appointmentId?: string;
     doctorId: string;
     patientId?: string;
     patientName: string;
+    patientLocation?: string;
     rating: number;
     comment: string;
     createdAt?: Date;
+    updatedAt?: Date;
 }
 
 export const getUsersCollection = () => getDb().collection("user");

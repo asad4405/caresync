@@ -306,23 +306,36 @@ export async function getDoctorById(id: string, viewerId?: string) {
             .toArray(),
     ]);
 
-    const reviews =
-        reviewDocs.length > 0
-            ? reviewDocs.map((r) => ({
-                  _id: r._id?.toString(),
-                  patientName: r.patientName || "Verified Patient",
-                  rating: r.rating,
-                  comment: r.comment,
-                  createdAt: r.createdAt,
-              }))
-            : ratedAppointments.map((a) => ({
-                  _id: a._id.toString(),
-                  patientName:
-                      asOptionalString(a.patientName) ?? "Verified Patient",
-                  rating: Number(a.rating),
-                  comment: String(a.reviewComment ?? ""),
-                  createdAt: a.updatedAt ?? a.createdAt,
-              }));
+    const seenAppointmentIds = new Set(
+        reviewDocs
+            .map((r) => r.appointmentId)
+            .filter((val): val is string => typeof val === "string" && val.length > 0)
+    );
+
+    const mappedReviews = reviewDocs.map((r) => ({
+        _id: r._id?.toString(),
+        patientName: r.patientName || "Verified Patient",
+        rating: Number(r.rating),
+        comment: r.comment,
+        createdAt: r.updatedAt ?? r.createdAt,
+    }));
+
+    const mappedApptReviews = ratedAppointments
+        .filter((a) => !seenAppointmentIds.has(a._id.toString()))
+        .map((a) => ({
+            _id: a._id.toString(),
+            patientName:
+                asOptionalString(a.patientName) ?? "Verified Patient",
+            rating: Number(a.rating),
+            comment: String(a.reviewComment ?? ""),
+            createdAt: a.updatedAt ?? a.createdAt,
+        }));
+
+    const reviews = [...mappedReviews, ...mappedApptReviews].sort((a, b) => {
+        const aTime = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+        const bTime = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+        return bTime - aTime;
+    });
 
     const availableSlots = rawSlots.map((slot) => ({
         ...slot,
@@ -420,4 +433,303 @@ export async function getSavedDoctors(userId: string) {
     return savedRows
         .map((row) => byId.get(row.doctorId))
         .filter((item): item is NonNullable<typeof item> => Boolean(item));
+}
+
+export async function listPublicReviews(limitParam?: string) {
+    const parsedLimit = Number(limitParam);
+    const limit =
+        Number.isFinite(parsedLimit) && parsedLimit > 0
+            ? Math.min(30, Math.floor(parsedLimit))
+            : 12;
+
+    const reviewsCol = getReviewsCollection();
+    const appointmentsCol = getAppointmentsCollection();
+    const usersCol = getUsersCollection();
+
+    const [reviewDocs, apptDocs] = await Promise.all([
+        reviewsCol
+            .find({
+                comment: { $type: "string", $ne: "" },
+                rating: { $gte: 1, $lte: 5 },
+            })
+            .sort({ updatedAt: -1, createdAt: -1 })
+            .limit(limit)
+            .toArray(),
+        appointmentsCol
+            .find({
+                rating: { $type: "number" },
+                reviewComment: { $type: "string", $ne: "" },
+            })
+            .sort({ updatedAt: -1, createdAt: -1 })
+            .limit(limit)
+            .toArray(),
+    ]);
+
+    const seenApptIds = new Set(
+        reviewDocs
+            .map((r) => r.appointmentId)
+            .filter((val): val is string => typeof val === "string" && val.length > 0)
+    );
+
+    const combined = [
+        ...reviewDocs.map((r) => ({
+            _id: r._id?.toString() ?? "",
+            doctorId: r.doctorId,
+            patientName: r.patientName || "Verified Patient",
+            location: asOptionalString(r.patientLocation),
+            rating: Number(r.rating),
+            comment: r.comment,
+            createdAt: r.updatedAt ?? r.createdAt ?? new Date(),
+        })),
+        ...apptDocs
+            .filter((a) => !seenApptIds.has(a._id.toString()))
+            .map((a) => ({
+                _id: a._id.toString(),
+                doctorId: String(a.doctorId ?? ""),
+                patientName:
+                    asOptionalString(a.patientName) ?? "Verified Patient",
+                location: undefined as string | undefined,
+                rating: Number(a.rating),
+                comment: String(a.reviewComment ?? ""),
+                createdAt: (a.updatedAt ?? a.createdAt ?? new Date()) as Date,
+            })),
+    ]
+        .filter((item) => item.doctorId && item.comment.trim().length > 0)
+        .sort(
+            (a, b) =>
+                new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        )
+        .slice(0, limit);
+
+    const doctorObjectIds = Array.from(
+        new Set(
+            combined
+                .map((item) => item.doctorId)
+                .filter((id) => ObjectId.isValid(id))
+        )
+    ).map((id) => new ObjectId(id));
+
+    const doctorDocs =
+        doctorObjectIds.length > 0
+            ? await usersCol
+                  .find(
+                      { _id: { $in: doctorObjectIds } },
+                      {
+                          projection: {
+                              name: 1,
+                              department: 1,
+                              specialty: 1,
+                              location: 1,
+                              city: 1,
+                          },
+                      }
+                  )
+                  .toArray()
+            : [];
+
+    const doctorMap = new Map(doctorDocs.map((d) => [d._id.toString(), d]));
+
+    return combined.map((item) => {
+        const doc = doctorMap.get(item.doctorId);
+        return {
+            _id: item._id,
+            doctorId: item.doctorId,
+            doctorName: asOptionalString(doc?.name) ?? "CareSync Specialist",
+            department:
+                asOptionalString(doc?.department) ??
+                asOptionalString(doc?.specialty) ??
+                "General Medicine",
+            location:
+                item.location ??
+                asOptionalString(doc?.location) ??
+                asOptionalString(doc?.city) ??
+                "Dhaka",
+            patientName: item.patientName,
+            rating: item.rating,
+            comment: item.comment,
+            createdAt: item.createdAt,
+        };
+    });
+}
+
+export async function getDoctorReviews(doctorId: string) {
+    if (!ObjectId.isValid(doctorId)) {
+        return { ok: false as const, status: 400, message: "Invalid doctor ID." };
+    }
+
+    const users = getUsersCollection();
+    const doctor = await users.findOne(
+        { _id: new ObjectId(doctorId), role: "Operator", status: "active" },
+        { projection: { _id: 1, name: 1 } }
+    );
+
+    if (!doctor) {
+        return { ok: false as const, status: 404, message: "Doctor not found." };
+    }
+
+    const reviewsCol = getReviewsCollection();
+    const appointmentsCol = getAppointmentsCollection();
+
+    const [reviewDocs, ratedAppointments] = await Promise.all([
+        reviewsCol
+            .find({ doctorId })
+            .sort({ updatedAt: -1, createdAt: -1 })
+            .limit(50)
+            .toArray(),
+        appointmentsCol
+            .find({
+                doctorId,
+                rating: { $type: "number" },
+                reviewComment: { $type: "string", $ne: "" },
+            })
+            .sort({ updatedAt: -1, createdAt: -1 })
+            .limit(50)
+            .toArray(),
+    ]);
+
+    const seenAppointmentIds = new Set(
+        reviewDocs
+            .map((r) => r.appointmentId)
+            .filter((val): val is string => typeof val === "string" && val.length > 0)
+    );
+
+    const reviews = [
+        ...reviewDocs.map((r) => ({
+            _id: r._id?.toString(),
+            patientName: r.patientName || "Verified Patient",
+            rating: Number(r.rating),
+            comment: r.comment,
+            createdAt: r.updatedAt ?? r.createdAt,
+        })),
+        ...ratedAppointments
+            .filter((a) => !seenAppointmentIds.has(a._id.toString()))
+            .map((a) => ({
+                _id: a._id.toString(),
+                patientName:
+                    asOptionalString(a.patientName) ?? "Verified Patient",
+                rating: Number(a.rating),
+                comment: String(a.reviewComment ?? ""),
+                createdAt: a.updatedAt ?? a.createdAt,
+            })),
+    ].sort((a, b) => {
+        const aTime = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+        const bTime = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+        return bTime - aTime;
+    });
+
+    const reviewsCount = reviews.length;
+    const avgRating =
+        reviewsCount > 0
+            ? Number(
+                  (
+                      reviews.reduce((sum, item) => sum + item.rating, 0) /
+                      reviewsCount
+                  ).toFixed(1)
+              )
+            : 0;
+
+    return {
+        ok: true as const,
+        status: 200,
+        data: {
+            reviews,
+            rating: avgRating,
+            reviewsCount,
+        },
+    };
+}
+
+export async function createDoctorReview(
+    doctorId: string,
+    patient: { id: string; email: string },
+    input: { rating: number; comment: string }
+) {
+    if (!ObjectId.isValid(doctorId)) {
+        return { ok: false as const, status: 400, message: "Invalid doctor ID." };
+    }
+
+    const users = getUsersCollection();
+    const doctor = await users.findOne(
+        { _id: new ObjectId(doctorId), role: "Operator", status: "active" },
+        { projection: { _id: 1, name: 1, department: 1, location: 1 } }
+    );
+
+    if (!doctor) {
+        return { ok: false as const, status: 404, message: "Doctor not found." };
+    }
+
+    const patientDoc = ObjectId.isValid(patient.id)
+        ? await users.findOne(
+              { _id: new ObjectId(patient.id) },
+              { projection: { name: 1, location: 1, city: 1 } }
+          )
+        : null;
+
+    const patientName =
+        asOptionalString(patientDoc?.name) ??
+        patient.email.split("@")[0] ??
+        "Verified Patient";
+    const patientLocation =
+        asOptionalString(patientDoc?.location) ??
+        asOptionalString(patientDoc?.city);
+
+    const reviewsCol = getReviewsCollection();
+    const now = new Date();
+    const cleanComment = input.comment.trim();
+
+    const filter = {
+        doctorId,
+        patientId: patient.id,
+        appointmentId: { $exists: false },
+    };
+
+    const existing = await reviewsCol.findOne(filter);
+
+    if (existing) {
+        await reviewsCol.updateOne(
+            { _id: existing._id },
+            {
+                $set: {
+                    patientName,
+                    ...(patientLocation ? { patientLocation } : {}),
+                    rating: input.rating,
+                    comment: cleanComment,
+                    updatedAt: now,
+                },
+            }
+        );
+    } else {
+        await reviewsCol.insertOne({
+            doctorId,
+            patientId: patient.id,
+            patientName,
+            ...(patientLocation ? { patientLocation } : {}),
+            rating: input.rating,
+            comment: cleanComment,
+            createdAt: now,
+            updatedAt: now,
+        });
+    }
+
+    const updatedStats = await getDoctorReviews(doctorId);
+
+    return {
+        ok: true as const,
+        status: existing ? 200 : 201,
+        message: existing
+            ? "Your review has been updated!"
+            : "Thank you for your review!",
+        data: {
+            review: {
+                _id: existing?._id?.toString(),
+                patientName,
+                rating: input.rating,
+                comment: cleanComment,
+                createdAt: now,
+            },
+            reviews: updatedStats.ok ? updatedStats.data.reviews : [],
+            rating: updatedStats.ok ? updatedStats.data.rating : input.rating,
+            reviewsCount: updatedStats.ok ? updatedStats.data.reviewsCount : 1,
+        },
+    };
 }
