@@ -26,6 +26,15 @@ type AuthFormState = {
     error: string | null;
 };
 
+const DEPARTMENTS = [
+    "Cardiology",
+    "Neurology",
+    "Pediatrics",
+    "Dermatology",
+    "Orthopedics",
+    "General Medicine",
+];
+
 const initialState: AuthFormState = { error: null };
 
 export default function RegisterPage() {
@@ -106,12 +115,45 @@ export default function RegisterPage() {
                 }
             }
 
+            let operatorFields: Record<string, string | number> = {};
+            if (role === "Operator") {
+                const department = String(formData.get("department") ?? "").trim();
+                const specialty = String(formData.get("specialty") ?? "").trim();
+                const bmdcReg = String(formData.get("bmdcReg") ?? "").trim();
+                const feeRaw = String(formData.get("consultationFee") ?? "").trim();
+                const clinicName = String(formData.get("clinicName") ?? "").trim();
+                const location = String(formData.get("location") ?? "").trim();
+                const consultationFee = Number(feeRaw);
+
+                if (!department || !specialty || !bmdcReg || !clinicName || !location) {
+                    const msg = "Please fill in all specialist credential fields.";
+                    toast.error(msg);
+                    return { error: msg };
+                }
+
+                if (!feeRaw || !Number.isFinite(consultationFee) || consultationFee < 0) {
+                    const msg = "Please enter a valid consultation fee (0 or higher).";
+                    toast.error(msg);
+                    return { error: msg };
+                }
+
+                operatorFields = {
+                    department,
+                    specialty,
+                    bmdcReg,
+                    consultationFee: Math.round(consultationFee),
+                    clinicName,
+                    location,
+                };
+            }
+
             const { error } = await signUp.email({
                 name,
                 email,
                 password,
                 ...(image ? { image } : {}),
                 role,
+                ...operatorFields,
             } as Parameters<typeof signUp.email>[0]);
 
             if (error) {
@@ -137,7 +179,11 @@ export default function RegisterPage() {
     );
 
     return (
-        <div className="mx-auto flex min-h-[calc(100vh-8rem)] max-w-md items-center justify-center py-10">
+        <div
+            className={`mx-auto flex min-h-[calc(100vh-8rem)] items-center justify-center py-10 transition-all ${
+                selectedRole === "Operator" ? "max-w-lg" : "max-w-md"
+            }`}
+        >
             <div className="w-full rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-sm md:p-8">
                 <div className="mb-6 flex items-center gap-2.5">
                     <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-600 text-white">
@@ -293,6 +339,127 @@ export default function RegisterPage() {
                             />
                         </div>
                     </div>
+
+                    {selectedRole === "Operator" && (
+                        <div className="space-y-3 rounded-xl border border-teal-200/80 bg-teal-50/40 p-4 dark:border-teal-900/70 dark:bg-teal-950/20">
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-400">
+                                Specialist Credentials
+                            </p>
+
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                <div>
+                                    <label
+                                        htmlFor="department"
+                                        className="mb-1 block text-xs font-medium text-foreground"
+                                    >
+                                        Department
+                                    </label>
+                                    <select
+                                        id="department"
+                                        name="department"
+                                        defaultValue="Cardiology"
+                                        required
+                                        className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+                                    >
+                                        {DEPARTMENTS.map((dept) => (
+                                            <option key={dept} value={dept}>
+                                                {dept}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label
+                                        htmlFor="specialty"
+                                        className="mb-1 block text-xs font-medium text-foreground"
+                                    >
+                                        Specialty Title
+                                    </label>
+                                    <input
+                                        id="specialty"
+                                        name="specialty"
+                                        type="text"
+                                        required
+                                        placeholder="e.g. Consultant Cardiologist"
+                                        className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label
+                                        htmlFor="bmdcReg"
+                                        className="mb-1 block text-xs font-medium text-foreground"
+                                    >
+                                        BMDC / License Number
+                                    </label>
+                                    <input
+                                        id="bmdcReg"
+                                        name="bmdcReg"
+                                        type="text"
+                                        required
+                                        placeholder="BMDC-A-12345"
+                                        className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label
+                                        htmlFor="consultationFee"
+                                        className="mb-1 block text-xs font-medium text-foreground"
+                                    >
+                                        Consultation Fee (BDT)
+                                    </label>
+                                    <input
+                                        id="consultationFee"
+                                        name="consultationFee"
+                                        type="number"
+                                        min="0"
+                                        step="1"
+                                        required
+                                        defaultValue="1000"
+                                        placeholder="1000"
+                                        className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label
+                                        htmlFor="clinicName"
+                                        className="mb-1 block text-xs font-medium text-foreground"
+                                    >
+                                        Clinic Affiliation
+                                    </label>
+                                    <input
+                                        id="clinicName"
+                                        name="clinicName"
+                                        type="text"
+                                        required
+                                        placeholder="Clinic or Hospital Name"
+                                        className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label
+                                        htmlFor="location"
+                                        className="mb-1 block text-xs font-medium text-foreground"
+                                    >
+                                        City
+                                    </label>
+                                    <input
+                                        id="location"
+                                        name="location"
+                                        type="text"
+                                        required
+                                        defaultValue="Dhaka"
+                                        placeholder="Dhaka"
+                                        className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    )}
 
                     <div>
                         <label

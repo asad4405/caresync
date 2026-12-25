@@ -92,6 +92,36 @@ function createBetterAuth(client: MongoClient) {
                     defaultValue: "active",
                     input: false,
                 },
+                department: {
+                    type: "string",
+                    required: false,
+                    input: true,
+                },
+                specialty: {
+                    type: "string",
+                    required: false,
+                    input: true,
+                },
+                bmdcReg: {
+                    type: "string",
+                    required: false,
+                    input: true,
+                },
+                consultationFee: {
+                    type: "number",
+                    required: false,
+                    input: true,
+                },
+                clinicName: {
+                    type: "string",
+                    required: false,
+                    input: true,
+                },
+                location: {
+                    type: "string",
+                    required: false,
+                    input: true,
+                },
             },
         },
         databaseHooks: {
@@ -102,19 +132,54 @@ function createBetterAuth(client: MongoClient) {
                             ctx?.path?.includes("/callback") ||
                                 ctx?.path?.includes("/oauth2")
                         );
-                        const rawRole = (user as { role?: string }).role;
+                        const raw = user as {
+                            role?: string;
+                            department?: string;
+                            specialty?: string;
+                            bmdcReg?: string;
+                            consultationFee?: number | string;
+                            clinicName?: string;
+                            location?: string;
+                        };
                         const role = isOAuthCallback
                             ? "Patient"
-                            : rawRole && ALLOWED_SIGNUP_ROLES.has(rawRole)
-                              ? rawRole
+                            : raw.role && ALLOWED_SIGNUP_ROLES.has(raw.role)
+                              ? raw.role
                               : "Patient";
                         const status = role === "Operator" ? "pending" : "active";
+
+                        if (role !== "Operator") {
+                            return {
+                                data: {
+                                    ...user,
+                                    role,
+                                    status,
+                                },
+                            };
+                        }
+
+                        const parsedFee = Number(raw.consultationFee);
+                        const consultationFee =
+                            Number.isFinite(parsedFee) && parsedFee >= 0
+                                ? Math.round(parsedFee)
+                                : undefined;
+
+                        const cleanStr = (val?: string) =>
+                            typeof val === "string" && val.trim()
+                                ? val.trim()
+                                : undefined;
 
                         return {
                             data: {
                                 ...user,
                                 role,
                                 status,
+                                department: cleanStr(raw.department),
+                                specialty: cleanStr(raw.specialty),
+                                bmdcReg: cleanStr(raw.bmdcReg),
+                                consultationFee,
+                                clinicName: cleanStr(raw.clinicName),
+                                location: cleanStr(raw.location),
                             },
                         };
                     },
