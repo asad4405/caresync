@@ -154,11 +154,32 @@ async function findMatchingDoctors(
         ])
         .toArray();
 
+    const reviewStats = await usersCol.db
+        .collection("reviews")
+        .aggregate<{ _id: string; avgRating: number; count: number }>([
+            {
+                $match: {
+                    doctorId: { $in: doctorIds },
+                    rating: { $gte: 1, $lte: 5 },
+                },
+            },
+            {
+                $group: {
+                    _id: "$doctorId",
+                    avgRating: { $avg: "$rating" },
+                    count: { $sum: 1 },
+                },
+            },
+        ])
+        .toArray();
+
     const slotMap = new Map(slotStats.map((s) => [s._id, s]));
+    const reviewMap = new Map(reviewStats.map((r) => [r._id, r]));
 
     return docs.map((doc) => {
         const id = doc._id.toString();
         const slot = slotMap.get(id);
+        const rev = reviewMap.get(id);
         const dept =
             (typeof doc.department === "string" && doc.department.trim()) ||
             department;
@@ -189,8 +210,8 @@ async function findMatchingDoctors(
                 "Dhaka",
             consultationFee: fee,
             rating:
-                typeof doc.rating === "number" && Number.isFinite(doc.rating)
-                    ? doc.rating
+                rev && rev.count > 0 && Number.isFinite(rev.avgRating)
+                    ? Number(rev.avgRating.toFixed(1))
                     : undefined,
             image:
                 typeof doc.image === "string" && doc.image.trim()

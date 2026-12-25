@@ -47,6 +47,10 @@ export async function verifyOperatorAction(
     );
     const data = await parseResponse<AdminUser>(res);
     revalidatePath("/dashboard/admin");
+    revalidatePath("/dashboard/admin/verification");
+    revalidatePath("/doctors");
+    revalidatePath(`/doctors/${operatorId}`);
+    revalidatePath("/");
     return data;
 }
 
@@ -57,6 +61,7 @@ export async function changeUserRoleAction(userId: string, role: UserRole) {
     });
     const data = await parseResponse<AdminUser>(res);
     revalidatePath("/dashboard/admin");
+    revalidatePath("/dashboard/admin/verification");
     return data;
 }
 

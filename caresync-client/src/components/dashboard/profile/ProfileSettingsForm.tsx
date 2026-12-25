@@ -90,10 +90,6 @@ export default function ProfileSettingsForm({
             : ""
     );
     const [bmdcReg, setBmdcReg] = useState(initialProfile.bmdcReg ?? "");
-    const [licenseDocumentUrl, setLicenseDocumentUrl] = useState(
-        initialProfile.licenseDocumentUrl ?? ""
-    );
-    const [uploadingLicense, setUploadingLicense] = useState(false);
     const [qualifications, setQualifications] = useState(
         (initialProfile.qualifications ?? []).join(", ")
     );
@@ -127,30 +123,6 @@ export default function ProfileSettingsForm({
             );
         } finally {
             setUploadingImage(false);
-            e.target.value = "";
-        }
-    }
-
-    async function handleLicenseChange(e: ChangeEvent<HTMLInputElement>) {
-        const file = e.target.files?.[0];
-        if (!file) return;
-
-        if (!file.type.startsWith("image/")) {
-            toast.error("Please select a valid image of your medical license (JPG, PNG, WebP).");
-            return;
-        }
-
-        setUploadingLicense(true);
-        try {
-            const uploadedUrl = await uploadImageToImgBB(file);
-            setLicenseDocumentUrl(uploadedUrl);
-            toast.success("Medical license uploaded! Click Save Changes to submit.");
-        } catch (err) {
-            toast.error(
-                err instanceof Error ? err.message : "Failed to upload certificate."
-            );
-        } finally {
-            setUploadingLicense(false);
             e.target.value = "";
         }
     }
@@ -220,7 +192,6 @@ export default function ProfileSettingsForm({
             payload.specialty = specialty.trim();
             payload.clinicName = clinicName.trim();
             payload.bmdcReg = bmdcReg.trim();
-            payload.licenseDocumentUrl = licenseDocumentUrl.trim();
             payload.qualifications = splitCommaList(qualifications);
             payload.languages = splitCommaList(languages);
         }
@@ -696,45 +667,6 @@ export default function ProfileSettingsForm({
                                 value={languages}
                                 onChange={(e) => setLanguages(e.target.value)}
                                 placeholder="English, Bengali"
-                                className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
-                            />
-                        </div>
-
-                        <div className="sm:col-span-2">
-                            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-                                <label
-                                    htmlFor="operator-license"
-                                    className="block text-xs font-medium text-muted-foreground"
-                                >
-                                    Medical License / Certificate URL (Reviewed by Admin)
-                                </label>
-                                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-input bg-background px-2.5 py-1 text-xs font-medium transition hover:bg-muted">
-                                    {uploadingLicense ? (
-                                        <>
-                                            <Loader2 className="h-3.5 w-3.5 animate-spin text-teal-600" />
-                                            Uploading...
-                                        </>
-                                    ) : (
-                                        <>
-                                            <Upload className="h-3.5 w-3.5 text-teal-600" />
-                                            Upload Certificate (ImgBB)
-                                        </>
-                                    )}
-                                    <input
-                                        type="file"
-                                        accept="image/*"
-                                        disabled={uploadingLicense}
-                                        onChange={handleLicenseChange}
-                                        className="sr-only"
-                                    />
-                                </label>
-                            </div>
-                            <input
-                                id="operator-license"
-                                type="url"
-                                value={licenseDocumentUrl}
-                                onChange={(e) => setLicenseDocumentUrl(e.target.value)}
-                                placeholder="https://i.ibb.co/... (BMDC certificate / medical license)"
                                 className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
                             />
                         </div>

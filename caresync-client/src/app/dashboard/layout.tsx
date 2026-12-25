@@ -43,8 +43,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     const actualRole = getActualRole(user?.role);
     const status = user?.status;
     const isBlockedOperator =
-        actualRole === "Operator" &&
-        (status !== "active" || user?.isVerified === false);
+        actualRole === "Operator" && status !== "active";
     const isBlockedAccount = Boolean(status && status !== "active");
 
     useEffect(() => {

@@ -58,10 +58,17 @@ export default function DoctorCard({ doctor }: DoctorCardProps) {
                             {doctor.specialty || `Consultant ${doctor.department}`}
                         </p>
                     </div>
-                    <span className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700 dark:bg-amber-950/50 dark:text-amber-300">
-                        <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
-                        {(doctor.rating ?? 4.8).toFixed(1)}
-                    </span>
+                    {(doctor.reviewsCount ?? 0) > 0 &&
+                    typeof doctor.rating === "number" ? (
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700 dark:bg-amber-950/50 dark:text-amber-300">
+                            <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
+                            {doctor.rating.toFixed(1)}
+                        </span>
+                    ) : (
+                        <span className="shrink-0 rounded-lg bg-neutral-100 px-2 py-0.5 text-[11px] font-medium text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">
+                            No reviews
+                        </span>
+                    )}
                 </div>
 
                 <div className="space-y-1.5 text-xs text-neutral-500 dark:text-neutral-400">

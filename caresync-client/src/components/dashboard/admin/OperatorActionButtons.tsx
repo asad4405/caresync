@@ -21,10 +21,11 @@ export default function OperatorActionButtons({
     function handleVerify(status: OperatorStatus) {
         startTransition(async () => {
             try {
-                const res = await verifyOperatorAction(operatorId, {
-                    status,
-                    isVerified: status === "active",
-                });
+                const payload =
+                    status === "active"
+                        ? { status }
+                        : { status, isVerified: false };
+                const res = await verifyOperatorAction(operatorId, payload);
                 toast.success(res.message ?? `Operator updated to ${status}.`);
                 router.refresh();
             } catch (error) {

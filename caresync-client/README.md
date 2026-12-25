@@ -16,9 +16,9 @@ Frontend web application for **CareSync — Next-Gen Telehealth & Specialist Car
 
 | Role | Email | Password |
 | --- | --- | --- |
-| **Admin** | `admin@caresync.com` | `Admin@1234` |
-| **Doctor / Operator** | `operator@caresync.com` | `Operator@1234` |
-| **Patient** | `patient@caresync.com` | `Patient@1234` |
+| **Admin** | `admin@gmail.com` | `Pa$$w0rd!` |
+| **Doctor / Operator** | `operator@gmail.com` | `Pa$$w0rd!` |
+| **Patient** | `patient@gmail.com` | `Pa$$w0rd!` |
 
 *(Patients can also sign in or register directly via **Continue with Google**.)*
 

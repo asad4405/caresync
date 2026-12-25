@@ -101,10 +101,12 @@ async function enrichDoctors(docs, viewerId) {
             asOptionalString(doc.city) ??
             asOptionalString(slotInfo?.location) ??
             "Dhaka";
-        const rating = revInfo && Number.isFinite(revInfo.avgRating)
+        const reviewsCount = revInfo?.reviewsCount ?? 0;
+        const rating = revInfo &&
+            revInfo.reviewsCount > 0 &&
+            Number.isFinite(revInfo.avgRating)
             ? Number(revInfo.avgRating.toFixed(1))
-            : asOptionalNumber(doc.rating);
-        const reviewsCount = revInfo?.reviewsCount ?? asOptionalNumber(doc.reviewsCount) ?? 0;
+            : undefined;
         return {
             ...doc,
             _id: id,

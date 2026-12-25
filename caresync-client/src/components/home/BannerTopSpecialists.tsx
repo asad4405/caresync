@@ -63,7 +63,7 @@ export default async function BannerTopSpecialists() {
                     </h2>
                 </div>
                 <Badge className="shrink-0 bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/15 dark:text-emerald-400">
-                    {totalActive > 0 ? `${totalActive} Verified` : "Live Directory"}
+                    {totalActive > 0 ? `${totalActive} Specialists` : "Live Directory"}
                 </Badge>
             </div>
 
@@ -107,10 +107,17 @@ export default async function BannerTopSpecialists() {
                                     </p>
                                 </div>
                             </div>
-                            <div className="flex shrink-0 items-center gap-1 rounded-full bg-amber-500/10 px-2 py-0.5 text-xs font-semibold tabular-nums text-amber-700 dark:text-amber-400">
-                                <Star className="h-3 w-3 fill-current" />
-                                {(doc.rating ?? 4.8).toFixed(1)}
-                            </div>
+                            {(doc.reviewsCount ?? 0) > 0 &&
+                            typeof doc.rating === "number" ? (
+                                <div className="flex shrink-0 items-center gap-1 rounded-full bg-amber-500/10 px-2 py-0.5 text-xs font-semibold tabular-nums text-amber-700 dark:text-amber-400">
+                                    <Star className="h-3 w-3 fill-current" />
+                                    {doc.rating.toFixed(1)}
+                                </div>
+                            ) : (
+                                <div className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                                    New
+                                </div>
+                            )}
                         </Link>
                     ))}
                 </div>

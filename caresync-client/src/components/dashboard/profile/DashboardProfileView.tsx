@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import ChangePasswordCard from "@/components/dashboard/profile/ChangePasswordCard";
+import LicenseVerificationCard from "@/components/dashboard/profile/LicenseVerificationCard";
 import ProfileSettingsForm from "@/components/dashboard/profile/ProfileSettingsForm";
 import { getMyProfileAction } from "@/lib/actions/profile/profile.actions";
 
@@ -13,7 +15,15 @@ async function DashboardProfileContent() {
         );
     }
 
-    return <ProfileSettingsForm initialProfile={res.data} />;
+    return (
+        <div className="space-y-6">
+            <ProfileSettingsForm initialProfile={res.data} />
+            {res.data.role === "Operator" && (
+                <LicenseVerificationCard initialProfile={res.data} />
+            )}
+            <ChangePasswordCard />
+        </div>
+    );
 }
 
 export default function DashboardProfileView() {
@@ -24,7 +34,7 @@ export default function DashboardProfileView() {
                     Profile Settings
                 </h1>
                 <p className="text-sm text-muted-foreground">
-                    Manage your personal details, phone number, bio, and profile avatar.
+                    Manage your personal details, avatar, medical license verification, and account password.
                 </p>
             </div>
 

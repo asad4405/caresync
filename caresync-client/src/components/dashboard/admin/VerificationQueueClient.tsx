@@ -41,10 +41,12 @@ export default function VerificationQueueClient({
             try {
                 await Promise.all(
                     ids.map((id) =>
-                        verifyOperatorAction(id, {
-                            status,
-                            isVerified: status === "active",
-                        })
+                        verifyOperatorAction(
+                            id,
+                            status === "active"
+                                ? { status }
+                                : { status, isVerified: false }
+                        )
                     )
                 );
                 const msg = `Updated ${ids.length} record(s) to ${status}.`;
@@ -58,6 +60,33 @@ export default function VerificationQueueClient({
                     error instanceof Error
                         ? error.message
                         : "Failed to update selected operators."
+                );
+            }
+        });
+    }
+
+    function applyLicenseVerification(op: AdminUser, isVerified: boolean) {
+        setFeedback(null);
+        startTransition(async () => {
+            try {
+                await verifyOperatorAction(op._id, {
+                    status: op.status,
+                    isVerified,
+                });
+                const msg = isVerified
+                    ? `License verified for ${op.name || op.email}.`
+                    : `Verification revoked for ${op.name || op.email}.`;
+                setFeedback(msg);
+                setInspectedOp((prev) =>
+                    prev && prev._id === op._id ? { ...prev, isVerified } : prev
+                );
+                toast.success(msg);
+                router.refresh();
+            } catch (error) {
+                toast.error(
+                    error instanceof Error
+                        ? error.message
+                        : "Failed to update license verification."
                 );
             }
         });
@@ -161,27 +190,45 @@ export default function VerificationQueueClient({
                                     </p>
                                 </td>
                                 <td className="p-3">
-                                    <button
-                                        type="button"
-                                        onClick={() => setInspectedOp(op)}
-                                        className="inline-flex cursor-pointer items-center gap-1 rounded border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
-                                    >
-                                        <FileCheck2 className="h-3.5 w-3.5 text-teal-600" />
-                                        Inspect License
-                                    </button>
+                                    <div className="flex flex-col items-start gap-1.5">
+                                        {op.isVerified ? (
+                                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                                <ShieldCheck className="h-3 w-3" />
+                                                Verified
+                                            </span>
+                                        ) : op.licenseDocumentUrl ? (
+                                            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                                                License Uploaded
+                                            </span>
+                                        ) : (
+                                            <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-medium text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">
+                                                No License
+                                            </span>
+                                        )}
+                                        <button
+                                            type="button"
+                                            onClick={() => setInspectedOp(op)}
+                                            className="inline-flex cursor-pointer items-center gap-1 rounded border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
+                                        >
+                                            <FileCheck2 className="h-3.5 w-3.5 text-teal-600" />
+                                            Inspect License
+                                        </button>
+                                    </div>
                                 </td>
                                 <td className="p-3 capitalize text-neutral-700 dark:text-neutral-300">
                                     {op.status}
                                 </td>
                                 <td className="space-x-2 p-3 text-right">
-                                    <button
-                                        type="button"
-                                        disabled={isPending}
-                                        onClick={() => applyStatus([op._id], "active")}
-                                        className="cursor-pointer rounded bg-emerald-600 px-2.5 py-1 text-xs text-white hover:bg-emerald-700 disabled:opacity-50"
-                                    >
-                                        Verify
-                                    </button>
+                                    {op.status !== "active" && (
+                                        <button
+                                            type="button"
+                                            disabled={isPending}
+                                            onClick={() => applyStatus([op._id], "active")}
+                                            className="cursor-pointer rounded bg-emerald-600 px-2.5 py-1 text-xs text-white hover:bg-emerald-700 disabled:opacity-50"
+                                        >
+                                            Approve
+                                        </button>
+                                    )}
                                     <button
                                         type="button"
                                         disabled={isPending}
@@ -314,31 +361,75 @@ export default function VerificationQueueClient({
                             </div>
                         </div>
 
-                        <div className="mt-5 flex flex-wrap justify-end gap-2 border-t border-border pt-4">
-                            <button
-                                type="button"
-                                disabled={isPending}
-                                onClick={() => applyStatus([inspectedOp._id], "active")}
-                                className="cursor-pointer rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-emerald-700"
-                            >
-                                Approve &amp; Verify
-                            </button>
-                            <button
-                                type="button"
-                                disabled={isPending}
-                                onClick={() => applyStatus([inspectedOp._id], "suspended")}
-                                className="cursor-pointer rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-amber-700"
-                            >
-                                Suspend
-                            </button>
-                            <button
-                                type="button"
-                                disabled={isPending}
-                                onClick={() => applyStatus([inspectedOp._id], "rejected")}
-                                className="cursor-pointer rounded-xl bg-red-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-red-700"
-                            >
-                                Reject
-                            </button>
+                        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
+                            <div className="flex flex-wrap gap-2">
+                                {inspectedOp.isVerified ? (
+                                    <button
+                                        type="button"
+                                        disabled={isPending}
+                                        onClick={() =>
+                                            applyLicenseVerification(inspectedOp, false)
+                                        }
+                                        className="cursor-pointer rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300"
+                                    >
+                                        Revoke Verification
+                                    </button>
+                                ) : (
+                                    <button
+                                        type="button"
+                                        disabled={
+                                            isPending || !inspectedOp.licenseDocumentUrl
+                                        }
+                                        title={
+                                            inspectedOp.licenseDocumentUrl
+                                                ? "Mark specialist license as verified"
+                                                : "Operator has not uploaded a license document yet"
+                                        }
+                                        onClick={() =>
+                                            applyLicenseVerification(inspectedOp, true)
+                                        }
+                                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                    >
+                                        <ShieldCheck className="h-3.5 w-3.5" />
+                                        Verify License
+                                    </button>
+                                )}
+                            </div>
+
+                            <div className="flex flex-wrap gap-2">
+                                {inspectedOp.status !== "active" && (
+                                    <button
+                                        type="button"
+                                        disabled={isPending}
+                                        onClick={() =>
+                                            applyStatus([inspectedOp._id], "active")
+                                        }
+                                        className="cursor-pointer rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
+                                    >
+                                        Approve Account
+                                    </button>
+                                )}
+                                <button
+                                    type="button"
+                                    disabled={isPending}
+                                    onClick={() =>
+                                        applyStatus([inspectedOp._id], "suspended")
+                                    }
+                                    className="cursor-pointer rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-amber-700 disabled:opacity-50"
+                                >
+                                    Suspend
+                                </button>
+                                <button
+                                    type="button"
+                                    disabled={isPending}
+                                    onClick={() =>
+                                        applyStatus([inspectedOp._id], "rejected")
+                                    }
+                                    className="cursor-pointer rounded-xl bg-red-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-red-700 disabled:opacity-50"
+                                >
+                                    Reject
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>

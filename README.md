@@ -18,9 +18,9 @@ CareSync is a full-stack, role-based healthcare booking and telehealth managemen
 
 | Role | Email | Password | Notes |
 | --- | --- | --- | --- |
-| **Admin** | `admin@caresync.com` | `Admin@1234` | Full platform verification, department & transaction oversight |
-| **Doctor / Operator** | `operator@caresync.com` | `Operator@1234` | Or register as Operator and approve via Admin dashboard |
-| **Patient** | `patient@caresync.com` | `Patient@1234` | Or register / sign in with Google OAuth |
+| **Admin** | `admin@gmail.com` | `Pa$$w0rd!` | Full platform verification, department & transaction oversight |
+| **Doctor / Operator** | `operator@gmail.com` | `Pa$$w0rd!` | Or register as Operator and approve via Admin dashboard |
+| **Patient** | `patient@gmail.com` | `Pa$$w0rd!` | Or register / sign in with Google OAuth |
 
 ---
 

@@ -90,7 +90,19 @@ export async function updateUserProfile(
             updateDoc.bmdcReg = payload.bmdcReg.trim();
         }
         if (typeof payload.licenseDocumentUrl === "string") {
-            updateDoc.licenseDocumentUrl = payload.licenseDocumentUrl.trim();
+            const nextLicenseUrl = payload.licenseDocumentUrl.trim();
+            const current = await getUsersCollection().findOne(
+                { _id: new ObjectId(userId) },
+                { projection: { licenseDocumentUrl: 1 } }
+            );
+            const prevLicenseUrl =
+                typeof current?.licenseDocumentUrl === "string"
+                    ? current.licenseDocumentUrl.trim()
+                    : "";
+            updateDoc.licenseDocumentUrl = nextLicenseUrl;
+            if (nextLicenseUrl !== prevLicenseUrl) {
+                updateDoc.isVerified = false;
+            }
         }
         if (Array.isArray(payload.qualifications)) {
             updateDoc.qualifications = payload.qualifications;
