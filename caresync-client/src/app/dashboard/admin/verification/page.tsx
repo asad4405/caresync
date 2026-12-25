@@ -20,7 +20,7 @@ async function VerificationContent({ searchParams }: VerificationPageProps) {
     const filter =
         status && VALID_STATUSES.has(status as OperatorStatus)
             ? (status as OperatorStatus)
-            : "pending";
+            : undefined;
 
     const operatorsRes = await getOperatorsAction(filter);
     return <VerificationQueueClient operators={operatorsRes.data} />;
@@ -33,13 +33,15 @@ export default function AdminVerificationPage({
         <div className="space-y-6 p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 className="text-2xl font-semibold">Doctor Verification</h1>
-                    <p className="text-sm text-neutral-500">
-                        Review credentials and approve or reject operator accounts.
+                    <h1 className="text-2xl font-semibold text-foreground">
+                        Doctor Verification
+                    </h1>
+                    <p className="text-sm text-muted-foreground">
+                        Review credentials, approve or reject operator accounts, and verify uploaded medical licenses.
                     </p>
                 </div>
                 <Suspense fallback={null}>
-                    <OperatorFilterBar />
+                    <OperatorFilterBar defaultStatus="all" />
                 </Suspense>
             </div>
 

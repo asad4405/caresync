@@ -39,13 +39,13 @@ export default function OperatorActionButtons({
     }
 
     return (
-        <div className="space-x-2 text-right">
+        <div className="flex flex-wrap justify-end gap-2">
             {currentStatus !== "active" && (
                 <button
                     type="button"
                     disabled={isPending}
                     onClick={() => handleVerify("active")}
-                    className="rounded bg-emerald-600 px-2.5 py-1 text-xs text-white disabled:opacity-50"
+                    className="cursor-pointer rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-medium text-white transition hover:bg-emerald-700 disabled:opacity-50"
                 >
                     Approve
                 </button>
@@ -55,7 +55,7 @@ export default function OperatorActionButtons({
                     type="button"
                     disabled={isPending}
                     onClick={() => handleVerify("suspended")}
-                    className="rounded bg-amber-600 px-2.5 py-1 text-xs text-white disabled:opacity-50"
+                    className="cursor-pointer rounded-md bg-amber-600 px-2.5 py-1 text-xs font-medium text-white transition hover:bg-amber-700 disabled:opacity-50"
                 >
                     Suspend
                 </button>
@@ -65,7 +65,7 @@ export default function OperatorActionButtons({
                     type="button"
                     disabled={isPending}
                     onClick={() => handleVerify("rejected")}
-                    className="rounded bg-red-600 px-2.5 py-1 text-xs text-white disabled:opacity-50"
+                    className="cursor-pointer rounded-md bg-red-600 px-2.5 py-1 text-xs font-medium text-white transition hover:bg-red-700 disabled:opacity-50"
                 >
                     Reject
                 </button>

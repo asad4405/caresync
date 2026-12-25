@@ -41,7 +41,7 @@ export default function UserRoleSelect({
             value={currentRole}
             disabled={isPending}
             onChange={(e) => handleChange(e.target.value as UserRole)}
-            className="rounded border px-2 py-1 text-xs disabled:opacity-50"
+            className="rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-teal-500 disabled:opacity-50"
         >
             {ROLES.map((role) => (
                 <option key={role} value={role}>
